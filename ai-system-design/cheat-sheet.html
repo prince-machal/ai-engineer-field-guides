@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheat sheet · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: Cheat sheet.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 24}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="10-architecture.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a></div></nav>
+<section class="page">
+  <div class="hdr"><span class="l">Finish line</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <div class="mt16"><span class="pill">Cheat sheet</span></div>
+  <h1 class="mt8">All ten answers on one page</h1>
+  <p class="lead mt6">Read this the night before. If you can say each line and explain each chip, you're ready.</p>
+  <style>.cs{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cs:last-child{border:0}.cs .n{font:700 22px/1 Fraunces;color:var(--leaf)}.cs h3{font:700 12px Fraunces;color:var(--deep);margin-bottom:2px}.cs p{margin:0 0 4px;font-size:10.5px}.cs .chip{font-size:9px;padding:1px 6px;margin-bottom:2px}</style>
+  <div class="card mt10" style="padding:4px 16px">
+    <div class="cs"><div class="n">01</div><div><h3>Design a production-ready RAG system</h3><p>Two pipelines: ingest (parse, chunk, embed, index with ACLs) and query (rewrite, hybrid search, rerank, grounded answer with citations).</p><span class="chip">Chunking</span><span class="chip">Hybrid search</span><span class="chip">Reranker</span><span class="chip">Permission filter</span></div></div>
+    <div class="cs"><div class="n">02</div><div><h3>RAG or fine-tuning?</h3><p>Missing knowledge → RAG. Wrong behaviour (format, tone, task, size) → fine-tune. Prompt first; often both.</p><span class="chip">Knowledge vs behaviour</span><span class="chip">LoRA</span><span class="chip">Golden set</span></div></div>
+    <div class="cs"><div class="n">03</div><div><h3>Cut latency, keep quality</h3><p>Measure TTFT and p95 per step; stream; send fewer, better chunks; route easy queries to a small model; parallelise; eval every change.</p><span class="chip">Streaming</span><span class="chip">Model routing</span><span class="chip">Prompt caching</span></div></div>
+    <div class="cs"><div class="n">04</div><div><h3>LLM provider goes down</h3><p>Gateway with timeouts, 2 retries with backoff and jitter, a tested fallback chain, a circuit breaker, and a graceful last resort.</p><span class="chip">Fallback chain</span><span class="chip">Circuit breaker</span><span class="chip">Idempotency</span></div></div>
+    <div class="cs"><div class="n">05</div><div><h3>Evaluate an AI system</h3><p>Golden set; score retrieval (recall@k) and answers (faithfulness, correctness) separately; calibrated LLM judge; gate releases in CI.</p><span class="chip">Recall@k</span><span class="chip">Faithfulness</span><span class="chip">LLM-as-judge</span></div></div>
+    <div class="cs"><div class="n">06</div><div><h3>Where caching goes</h3><p>Exact, semantic, retrieval, embedding and prompt-prefix caches. The key holds everything that changes the answer; a wrong hit is worse than a miss.</p><span class="chip">Versioned keys</span><span class="chip">Semantic threshold</span><span class="chip">TTL</span></div></div>
+    <div class="cs"><div class="n">07</div><div><h3>Prevent hallucinations</h3><p>Ground (retrieval, tools for facts), constrain (only from context, cite, "I don't know"), verify (citation checks), contain (escalate).</p><span class="chip">Ground</span><span class="chip">Constrain</span><span class="chip">Verify</span><span class="chip">Contain</span></div></div>
+    <div class="cs"><div class="n">08</div><div><h3>Monitor in production</h3><p>Trace every request; watch speed, reliability, cost, quality, safety and drift; alert on SLOs; turn bad traces into test cases.</p><span class="chip">Tracing</span><span class="chip">Judge sample</span><span class="chip">PII masking</span></div></div>
+    <div class="cs"><div class="n">09</div><div><h3>Scale to millions of documents</h3><p>Do the maths; ANN index; quantise and rescore; shard for memory, replicate for QPS; incremental ingestion; filter inside the index.</p><span class="chip">HNSW / IVF</span><span class="chip">Quantisation</span><span class="chip">Sharding</span></div></div>
+    <div class="cs"><div class="n">10</div><div><h3>Draw the full architecture</h3><p>Request path, then ingestion, then the bands (evals, monitoring, security). Walk one query. Name two trade-offs.</p><span class="chip">Three passes</span><span class="chip">Walk one query</span><span class="chip">Numbers on the board</span></div></div>
+  </div>
+  <div class="kc mt12"><div class="lbl"><span class="ic"><i class="ti ti-route"></i></span>For any question</div><p><b>Clarify → Size it → Sketch → Deep dive → Break it → Prove it.</b> And say every trade-off out loud.</p></div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page fixed" style="background:#E5F0D8;padding:30px 44px">
+  <div style="position:absolute;width:520px;height:520px;right:-180px;top:-160px;border:1.5px dashed #B5D49A;border-radius:50%"></div>
+  <div style="position:absolute;width:340px;height:340px;right:-90px;top:-70px;border:1.5px solid #C9DFB4;border-radius:50%"></div>
+  <div style="display:flex;gap:10px;align-items:center;position:relative">
+    <div style="width:38px;height:38px;border-radius:10px;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 15px Fraunces">PM</div>
+    <div><div style="font:700 15px Fraunces;color:var(--deep)">Prince Machal</div><div style="font:600 7.5px Inter;letter-spacing:.16em;color:var(--green);text-transform:uppercase">Gen AI Engineer</div></div>
+  </div>
+  <div style="position:relative;margin-top:150px">
+    <div class="lbl">AI System Design · The Field Guide</div>
+    <div style="font:700 46px/1.04 Fraunces;color:var(--deep);letter-spacing:-.015em;max-width:520px">From questions to confident answers.</div>
+    <p style="font:500 14px/1.5 Fraunces;max-width:470px;margin-top:14px">The whiteboard round isn't about knowing every tool. It's about asking the right questions, naming the trade-offs, and proving the system works. Now you have a map for all three.</p>
+  </div>
+  <div class="g4" style="position:relative;margin-top:34px;max-width:620px">
+    <div class="card" style="text-align:center"><div style="font:700 28px/1 Fraunces;color:var(--deep)">10</div><div style="font:600 8px Inter;letter-spacing:.12em;color:var(--green);margin-top:4px">QUESTIONS</div></div>
+    <div class="card" style="text-align:center"><div style="font:700 28px/1 Fraunces;color:var(--deep)">38</div><div style="font:600 8px Inter;letter-spacing:.12em;color:var(--green);margin-top:4px">FOLLOW-UPS</div></div>
+    <div class="card" style="text-align:center"><div style="font:700 28px/1 Fraunces;color:var(--deep)">10</div><div style="font:600 8px Inter;letter-spacing:.12em;color:var(--green);margin-top:4px">PRACTICE TASKS</div></div>
+    <div class="card" style="text-align:center"><div style="font:700 28px/1 Fraunces;color:var(--deep)">10</div><div style="font:600 8px Inter;letter-spacing:.12em;color:var(--green);margin-top:4px">60-SECOND ANSWERS</div></div>
+  </div>
+  <div class="card" style="position:relative;margin-top:30px;display:flex;gap:16px;align-items:center;max-width:620px">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 22px Fraunces;flex:none">PM</div>
+    <div><div style="font:700 16px Fraunces;color:var(--deep)">Prince Machal</div><div style="font-size:10.5px;color:var(--muted)">Gen AI Engineer · I write about building AI systems that hold up in production.</div>
+    <p style="margin:6px 0 0;font-size:11px">Found this useful? <b>Share it with one friend</b> who's preparing for interviews, and tell me on LinkedIn which question you want a deep dive on next.</p></div>
+  </div>
+  <div style="position:absolute;left:44px;right:44px;bottom:26px;border-top:1.5px solid #C9DFB4;padding-top:11px;display:flex;justify-content:space-between;font:600 8px Inter;letter-spacing:.14em;color:var(--deep)">
+    <span>FREE TO SHARE WITH CREDIT · NOT FOR RESALE</span><span>EDITION 2026</span>
+  </div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="10-architecture.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a></div></nav>
+<script>
+function fit(){const vw=Math.min(innerWidth,screen.width),w=Math.min(1,(vw-16)/794);document.querySelectorAll('.page.fixed').forEach(p=>p.style.zoom=vw<820?w:1)}
+fit();addEventListener('resize',fit);
+</script>
+</body></html>

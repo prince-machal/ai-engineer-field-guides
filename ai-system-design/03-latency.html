@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · Cut latency · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 03 · Cut latency.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 8}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="02-rag-vs-fine-tuning.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="04-provider-outage.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 03 · Part 2 · Make it fast</div>
+    <h1>How would you reduce latency without hurting quality?</h1>
+    <div class="sub">Measure the budget, then stream, trim, route and parallelise</div>
+    <div class="bn">03</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">Latency work starts with a <b>stopwatch, not a trick</b>. Break one request into steps, time each, and attack the biggest. Users feel <b>time to first token</b> far more than total time.</p>
+      <p>Two numbers matter. <b>TTFT</b> (time to first token) is how long before words appear. <b>p95</b> is the time the slowest 5% of requests take; averages hide the users who are actually suffering.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>Quality is the constraint, latency is the goal.</b> Every speed change ships with an eval run, so you know answers didn't get worse.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Can you find where the time goes, and pick fixes that don't quietly make answers worse?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12">
+    <div class="lbl">One RAG request, illustrative timings</div>
+    <div style="display:flex;height:34px;border-radius:8px;overflow:hidden;font:600 8.5px/1.2 Inter;color:var(--deep)">
+      <div style="width:3%;background:#BFD9A6"></div>
+      <div style="width:3%;background:#A9CD8B"></div>
+      <div style="width:5%;background:#95C26F"></div>
+      <div style="width:9%;background:#7FB45A;color:#fff;display:grid;place-items:center">rerank</div>
+      <div style="width:18%;background:#5E9A3F;color:#fff;display:grid;place-items:center">LLM first token</div>
+      <div style="width:62%;background:var(--deep);color:#fff;display:grid;place-items:center">generating ~250 tokens</div>
+    </div>
+    <div style="position:relative;height:14px;margin-top:3px">
+      <div style="position:absolute;left:38%;top:0;height:14px;border-left:2px solid var(--green)"></div>
+      <div style="position:absolute;left:38.6%;top:0;font:700 8.5px Inter;color:var(--green)">first words appear (~0.8 s)</div>
+      <div style="position:absolute;right:0;top:0;font:700 8.5px Inter;color:var(--deep)">done (~3.3 s)</div>
+    </div>
+    <div class="g4 mt8" style="grid-template-columns:repeat(6,1fr);font-size:9px;color:var(--muted)">
+      <div><b>Gateway</b><br>~20 ms</div><div><b>Embed query</b><br>~30 ms</div><div><b>Hybrid search</b><br>~60 ms</div><div><b>Rerank</b><br>~150 ms</div><div><b>First token</b><br>~500 ms</div><div><b>Generation</b><br>~2.5 s</div>
+    </div>
+    <div class="cap"><b>FIGURE 3.1</b>Generation dominates total time; everything before the first token decides how fast it feels. Your numbers will differ, so measure your own.</div>
+  </div>
+  <h2 class="mt12">Answer it in six steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Measure.</b> Trace every step. Look at p95, TTFT, and tokens in and out per request.</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Stream.</b> Send tokens as they're generated and show sources early. Feels faster, same quality.</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Cut tokens.</b> Tighter system prompt, 5–8 reranked chunks instead of 20, concise answers, a max-token cap. Output tokens are the slowest.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Route.</b> A small fast model for easy, frequent questions; escalate hard ones to the big model.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Parallelise and cache.</b> Run retrieval and tool calls at the same time; cache repeats (Q06); use prompt caching for the static prefix.</div></div>
+    <div class="qrow"><span class="num">6</span><div><b>Fix the infra.</b> Same region for all services, warm connections; if self-hosting, an inference server with continuous batching.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-headset"></i></span>Example scenario</div><p>A support chat took 6 s per answer. <b>Streaming</b> put first words on screen in under a second. A reranker let it send <b>6 chunks instead of 20</b>, and "where is my order?" questions moved to a small model. Full answers fell under 3 s with the eval score unchanged.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Ask "is this <b>chat or batch</b>?" first. For batch jobs, throughput and cost matter more than latency.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 03 · Make it fast</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">The levers, and what each can break</h2>
+  <table class="t">
+    <tr><th style="width:24%">Lever</th><th style="width:22%">Saves</th><th style="width:22%">Quality risk</th><th>Watch out for</th></tr>
+    <tr><td>Streaming</td><td>Perceived wait</td><td>None</td><td>Show sources early; handle mid-stream errors</td></tr>
+    <tr><td>Fewer, better chunks</td><td>Input tokens, TTFT</td><td>Missing context</td><td>Needs a reranker; check recall@k after</td></tr>
+    <tr><td>Shorter answers</td><td>Generation time</td><td>Too terse</td><td>Set the format per question type</td></tr>
+    <tr><td>Model routing</td><td>Big-model calls</td><td>Wrong route</td><td>Escalate on low confidence; eval each route</td></tr>
+    <tr><td>Prompt caching</td><td>TTFT and cost on static text</td><td>None</td><td>Static text first, dynamic text last</td></tr>
+    <tr><td>Response cache</td><td>The whole call</td><td>Stale or wrong hit</td><td>Cache keys and invalidation (Q06)</td></tr>
+    <tr><td>Parallel calls</td><td>Waiting in sequence</td><td>None</td><td>Rate limits; cancel the losers</td></tr>
+    <tr><td>Batching, speculative decoding</td><td>GPU time per token</td><td>None if done right</td><td>Only when you host the model</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Optimising the average while p95 stays slow</li>
+        <li>Cutting context blindly and losing the chunk with the answer</li>
+        <li>A smaller model everywhere, with no per-route evals</li>
+        <li>Ignoring output length, the slowest part of the request</li>
+        <li>A chat UI that waits for the full answer instead of streaming</li>
+      </ul></div>
+    <div class="script"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+      <p>"I'd trace one request and time each step, watching <b>TTFT and p95</b>, not averages. Generation usually dominates, so first I <b>stream</b>, which fixes perceived latency for free. Then I <b>cut tokens</b>: a reranker lets me send 6 chunks instead of 20, and a tighter prompt and max-token cap shorten generation. Then <b>routing</b>: a small model for simple, frequent questions, escalating hard ones. Retrieval and tools run in parallel, the static prefix uses prompt caching, repeats hit a cache. Every change runs against the golden set."</p></div>
+  </div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"How does the router decide?"</h3><p>A small classifier or rules on intent, or let the small model answer with a confidence check and escalate when unsure. Evaluate each route on its own.</p></div>
+    <div class="card"><h3>"What is prompt caching?"</h3><p>Providers can reuse the processed static start of a prompt (system prompt, tools, long documents) across calls, cutting TTFT and input cost.</p></div>
+    <div class="card"><h3>"TTFT or throughput?"</h3><p>TTFT is how fast it starts; tokens per second is how fast it continues. Chat cares about TTFT; batch jobs care about throughput and cost.</p></div>
+    <div class="card"><h3>"What's speculative decoding?"</h3><p>A small draft model proposes several tokens and the big model checks them in one pass. Same output, faster generation, when you host the model.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">A legal Q&amp;A tool takes 9 s at p95. Retrieval returns 25 chunks, the prompt is 6,000 tokens, answers average 600 tokens. <b>Name your first three changes and what you'd measure after each.</b></p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Measure first</span><span class="chip">p95 + TTFT</span><span class="chip">Streaming</span><span class="chip">Fewer tokens</span><span class="chip">Model routing</span><span class="chip">Prompt caching</span><span class="chip">Parallel calls</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="02-rag-vs-fine-tuning.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="04-provider-outage.html">Next →</a></div></nav>
+
+</body></html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · Provider goes down · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 04 · Provider goes down.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 10}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="03-latency.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="05-evaluation.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 04 · Part 3 · Make it reliable</div>
+    <h1>What happens if your LLM provider goes down?</h1>
+    <div class="sub">Timeouts, bounded retries, a tested fallback chain and a circuit breaker</div>
+    <div class="bn">04</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">Every provider has outages, rate limits and slow days. The real question is <b>what your users see</b> when it happens. A good design <b>degrades gracefully</b> instead of hanging or crashing.</p>
+      <p>Put an <b>LLM gateway</b> between your app and every model. The app calls one interface; the gateway owns timeouts, retries, fallbacks, API keys and logs. LiteLLM or a small in-house service can play this role.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>Never call a provider directly from business code.</b> One gateway means one place to add a fallback, a timeout or a new provider.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Do you think in failure modes, and do you know that unlimited retries make an outage worse?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12" style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px">
+    <div>
+      <div class="lbl">The fallback chain</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <div class="node dk" style="width:96px;flex:none"><i class="ti ti-router"></i><div>LLM gateway<small>one interface</small></div></div>
+        <div class="arr"><i class="ti ti-arrow-right"></i></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+          <div class="node"><span class="num">1</span><div>Primary model<small>timeout + 2 retries</small></div></div>
+          <div style="font:600 8px Inter;color:var(--warn);padding-left:28px">fails ↓</div>
+          <div class="node"><span class="num">2</span><div>Same model, other region</div></div>
+          <div style="font:600 8px Inter;color:var(--warn);padding-left:28px">fails ↓</div>
+          <div class="node"><span class="num">3</span><div>Equivalent model, second provider</div></div>
+          <div style="font:600 8px Inter;color:var(--warn);padding-left:28px">fails ↓</div>
+          <div class="node"><span class="num">4</span><div>Smaller or self-hosted model</div></div>
+          <div style="font:600 8px Inter;color:var(--warn);padding-left:28px">fails ↓</div>
+          <div class="node" style="background:var(--card)"><span class="num">5</span><div>Cached answer or honest "please retry"</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">The circuit breaker</div>
+      <div class="node"><i class="ti ti-circle-check"></i><div>Closed<small>normal: calls go through</small></div></div>
+      <div style="font:600 8px Inter;color:var(--muted);padding:3px 0 3px 12px">N failures in a window ↓</div>
+      <div class="node" style="background:var(--warnbg);border-color:var(--warnline)"><i class="ti ti-circle-x" style="color:var(--warn)"></i><div>Open<small>skip this provider for a cooldown</small></div></div>
+      <div style="font:600 8px Inter;color:var(--muted);padding:3px 0 3px 12px">cooldown ends ↓</div>
+      <div class="node"><i class="ti ti-circle-half-2"></i><div>Half-open<small>send a few test calls</small></div></div>
+      <div style="font:600 8px Inter;color:var(--muted);padding:3px 0 0 12px">they pass → closed · they fail → open</div>
+    </div>
+    <div class="cap" style="grid-column:1/3;margin-top:0"><b>FIGURE 4.1</b>Fallbacks decide where a request goes next; the breaker stops you hammering a provider that is already down.</div>
+  </div>
+  <h2 class="mt12">Answer it in six steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Gateway.</b> One interface for every model, with per-provider keys, quotas and logs.</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Timeouts.</b> On every call, set from measured p99, plus a time-to-first-token timeout for streaming.</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Retries.</b> Only on retryable errors (429, 5xx, timeouts), with exponential backoff and jitter, at most 2–3 tries.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Fallback chain.</b> Other region → equivalent model at a second provider → smaller model → cached answer or honest message.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Circuit breaker.</b> After N failures, stop calling that provider for a cooldown, then probe before reopening.</div></div>
+    <div class="qrow"><span class="num">6</span><div><b>Prove it.</b> Run the golden set on every fallback model; rehearse outages by switching off the primary in staging.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-discount-2"></i></span>Example scenario</div><p>During a big sale the primary provider starts returning 429 rate-limit errors. The gateway <b>backs off</b>, spreads load across keys and regions, then shifts overflow to a <b>second provider</b>. Shoppers see slightly different wording, not an error page.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Mention <b>idempotency</b>: if a call triggers an action (a refund, a ticket), a retry must not do it twice.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 04 · Make it reliable</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">Failure modes and responses</h2>
+  <table class="t">
+    <tr><th style="width:24%">Failure</th><th style="width:30%">How you detect it</th><th>What the system does</th></tr>
+    <tr><td>Rate limited (429)</td><td>Status code, quota headers</td><td>Back off with jitter, queue, spread across keys and regions</td></tr>
+    <tr><td>Server errors (5xx)</td><td>Status code</td><td>Retry up to twice, then fall back</td></tr>
+    <tr><td>Slow responses</td><td>Timeout, slow first token</td><td>Cancel, retry once in another region or provider</td></tr>
+    <tr><td>Full outage</td><td>Error spike; breaker opens</td><td>Route all traffic to the fallback; show a status banner</td></tr>
+    <tr><td>Silent model change</td><td>Eval canary score drops</td><td>Pin model versions; roll back</td></tr>
+    <tr><td>Fallback's window is smaller</td><td>Token count before the call</td><td>Trim context, or pick a model with a larger window</td></tr>
+  </table>
+  <div class="g2 mt12" style="grid-template-columns:1.15fr 1fr">
+    <div class="mono"><span class="hd">gateway.py · the core loop (sketch)</span>FALLBACKS = ["primary", "second_provider", "small_local"]
+
+def complete(prompt):
+    for model in FALLBACKS:
+        if breaker[model].is_open():   <span class="cm"># skip a dead provider</span>
+            continue
+        for attempt in range(3):       <span class="cm"># bounded retries</span>
+            try:
+                out = call(model, prompt, timeout=8)
+                breaker[model].success()
+                return out
+            except Retryable:          <span class="cm"># 429, 5xx, timeout</span>
+                breaker[model].failure()
+                sleep(min(2**attempt + random(), 8))
+    return SORRY_OR_CACHED             <span class="cm"># degrade, don't crash</span></div>
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Immediate, unlimited retries: a retry storm makes the outage worse</li>
+        <li>A fallback model nobody tested the prompts on</li>
+        <li>"Fallback" to the same provider in the same region</li>
+        <li>Retrying actions with side effects without idempotency keys</li>
+        <li>A fallback provider compliance never approved for your data</li>
+      </ul></div>
+  </div>
+  <div class="script mt12"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+    <p>"I'd put an <b>LLM gateway</b> in front of every model call. Each call has a timeout based on measured p99. Retryable errors (429s, 5xx, timeouts) get at most two retries with <b>exponential backoff and jitter</b>. If the primary still fails, a <b>fallback chain</b> kicks in: another region, an equivalent model at a second provider, a smaller self-hosted model, and finally a cached answer or an honest 'please retry'. A <b>circuit breaker</b> stops us hammering a provider that's down. We run the golden set on every fallback and rehearse outages, so the fallback actually works when we need it."</p></div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"Will answers be worse on the fallback?"</h3><p>Maybe slightly. Keep prompts portable and eval each fallback. For high-risk flows, "try again shortly" can be better than a weaker answer.</p></div>
+    <div class="card"><h3>"What about privacy with a second provider?"</h3><p>It must meet the same data rules: region, retention, no training on your data. If none does, the fallback is a self-hosted model.</p></div>
+    <div class="card"><h3>"What about long-running jobs?"</h3><p>Put them on a queue. Workers retry later with idempotency keys, and the user is notified when the job finishes.</p></div>
+    <div class="card"><h3>"Should you hedge requests?"</h3><p>For strict latency targets, send a second request if the first is slow and keep the faster one. It costs more, so use it only on critical paths.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">Your chatbot serves 2 million users. The main provider is down for 40 minutes at peak. <b>Walk through what happens to a request in minute 1, minute 5 and minute 41.</b></p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">LLM gateway</span><span class="chip">Timeouts</span><span class="chip">Backoff + jitter</span><span class="chip">Fallback chain</span><span class="chip">Circuit breaker</span><span class="chip">Idempotency</span><span class="chip">Outage drills</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="03-latency.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="05-evaluation.html">Next →</a></div></nav>
+
+</body></html>

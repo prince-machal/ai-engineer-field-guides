@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to answer any question · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: How to answer any question.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 2}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="index.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="the-map.html">Next →</a></div></nav>
+<section class="page">
+  <div class="hdr"><span class="l">Start here</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <div class="mt16"><span class="pill">The method</span></div>
+  <h1 class="mt8">How to answer any AI system design question</h1>
+  <p class="lead mt8">Interviewers don't grade your diagram. They grade <b>how you think</b>: what you ask before you draw, which trade-offs you name, and how you would know the system works.</p>
+  <div class="fig mt10">
+    <div class="steps">
+      <div class="s"><div class="c"><i class="ti ti-help"></i></div>1 · Clarify<small>who, what, how risky</small></div>
+      <div class="s"><div class="c"><i class="ti ti-ruler-measure"></i></div>2 · Size it<small>users, QPS, docs, latency</small></div>
+      <div class="s"><div class="c"><i class="ti ti-pencil"></i></div>3 · Sketch<small>end to end, boxes only</small></div>
+      <div class="s"><div class="c"><i class="ti ti-zoom-in"></i></div>4 · Deep dive<small>the 1-2 hardest parts</small></div>
+      <div class="s"><div class="c"><i class="ti ti-bug"></i></div>5 · Break it<small>failures and trade-offs</small></div>
+      <div class="s"><div class="c"><i class="ti ti-checklist"></i></div>6 · Prove it<small>evals and monitoring</small></div>
+    </div>
+    <div class="cap"><b>FIGURE 0.1</b>The six steps. Most candidates jump to step 3. Strong candidates spend the first five minutes on steps 1 and 2.</div>
+  </div>
+  <div class="g2 mt12">
+    <div>
+      <h2>A 45-minute round, minute by minute</h2>
+      <table class="t">
+        <tr><th>Minutes</th><th>What you do</th></tr>
+        <tr><td>0–5</td><td>Clarify the use case, users and the risk of a wrong answer</td></tr>
+        <tr><td>5–10</td><td>Size it: documents, QPS, latency target, budget</td></tr>
+        <tr><td>10–20</td><td>Sketch the full path from query to response</td></tr>
+        <tr><td>20–35</td><td>Deep dive where the interviewer pushes</td></tr>
+        <tr><td>35–40</td><td>Failures: outages, bad retrieval, abuse</td></tr>
+        <tr><td>40–45</td><td>How you'd evaluate and monitor it; your questions</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Clarifying questions that always work</h2>
+      <ul class="dots">
+        <li><b>Users:</b> who asks, how many, internal or public?</li>
+        <li><b>Data:</b> what types (PDF, tables, tickets), how much, how often it changes?</li>
+        <li><b>Permissions:</b> can every user see every document?</li>
+        <li><b>Latency:</b> chat (first words under ~1 s) or batch (minutes are fine)?</li>
+        <li><b>Risk:</b> what does a wrong answer cost? Advice, money, health?</li>
+        <li><b>Budget:</b> cost per query we can afford?</li>
+        <li><b>Languages and compliance:</b> Hinglish? Data must stay in India?</li>
+      </ul>
+    </div>
+  </div>
+  <h2 class="mt12">What interviewers actually score</h2>
+  <table class="t">
+    <tr><th style="width:22%">Signal</th><th>Weak answer</th><th>Strong answer</th></tr>
+    <tr><td>Requirements</td><td>Starts drawing LangChain boxes</td><td>Asks about users, data, risk and latency first</td></tr>
+    <tr><td>Trade-offs</td><td>"I'd use the best model"</td><td>"Small model for 80% of queries, escalate the hard ones, because cost"</td></tr>
+    <tr><td>Numbers</td><td>No sizing at all</td><td>Rough maths: vectors × dimensions × 4 bytes, tokens × price</td></tr>
+    <tr><td>Failure thinking</td><td>Assumes the happy path</td><td>Timeouts, fallbacks, empty retrieval, prompt injection</td></tr>
+    <tr><td>Evaluation</td><td>"We'll test it manually"</td><td>Golden set, retrieval and answer metrics, regression gate in CI</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>Say the trade-off out loud.</b> "I'd pick X because of Y. If Z mattered more, I'd pick W." That one sentence shows judgement.</p></div>
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-calculator"></i></span>Back-of-envelope kit</div><p style="font-size:10.5px">1 token ≈ ¾ English word · 1 page ≈ 650 tokens · a 1,024-dim float32 vector = 4 KB · cost = tokens × price per token · p95 matters more than the average</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="index.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="the-map.html">Next →</a></div></nav>
+
+</body></html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · Evaluate an AI system · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 05 · Evaluate an AI system.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 12}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="04-provider-outage.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="06-caching.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 05 · Part 4 · Prove it works</div>
+    <h1>How do you evaluate an AI system?</h1>
+    <div class="sub">Test the parts and the whole, before launch and after</div>
+    <div class="bn">05</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">"It looked good when I tried it" is not an evaluation. A real one scores <b>each component</b> (did retrieval find the right chunks?) and the <b>end result</b> (was the answer correct and grounded?) on a <b>fixed test set</b>, every time something changes.</p>
+      <p>LLM outputs vary from run to run, so you need many examples and repeatable scoring. Tools such as Ragas, DeepEval, promptfoo or LangSmith automate much of it; the thinking is still yours.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>Score retrieval and generation separately.</b> When an answer is wrong, you need to know which half broke.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Can you catch regressions before users do, and do you know the limits of an LLM acting as judge?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12">
+    <div style="display:flex;gap:4px;align-items:stretch">
+      <div class="node" style="flex:1"><i class="ti ti-list-details"></i><div>Golden set<small>real questions + answers</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-player-play"></i><div>Run the system<small>new version</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-scale"></i><div>Score<small>code, judge, human</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-arrows-diff"></i><div>Compare<small>vs current version</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node dk" style="flex:1"><i class="ti ti-shield-lock"></i><div>Gate<small>ship or block</small></div></div>
+    </div>
+    <div class="g4 mt10">
+      <div class="card" style="padding:8px 10px"><h3><i class="ti ti-database-search" style="color:var(--green)"></i> Retrieval</h3><span style="font-size:9.5px;color:var(--muted)">recall@k · precision@k · MRR</span></div>
+      <div class="card" style="padding:8px 10px"><h3><i class="ti ti-message-check" style="color:var(--green)"></i> Answer</h3><span style="font-size:9.5px;color:var(--muted)">faithfulness · correctness · relevance</span></div>
+      <div class="card" style="padding:8px 10px"><h3><i class="ti ti-gauge" style="color:var(--green)"></i> System</h3><span style="font-size:9.5px;color:var(--muted)">latency · cost · format · refusals</span></div>
+      <div class="card" style="padding:8px 10px"><h3><i class="ti ti-users" style="color:var(--green)"></i> Business</h3><span style="font-size:9.5px;color:var(--muted)">resolution · escalations · CSAT</span></div>
+    </div>
+    <div class="cap"><b>FIGURE 5.1</b>The release loop on top, the four metric families below. Offline evals guard each release; online metrics tell you what the test set missed.</div>
+  </div>
+  <h2 class="mt12">Answer it in six steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Golden set.</b> 100–300 real questions with expected answers and source documents, plus edge cases, out-of-scope and adversarial ones.</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Score retrieval.</b> Recall@k: is the right chunk in the top k? MRR: how high does it rank?</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Score answers.</b> Correct vs the reference, faithful to the retrieved context, relevant, in the right format.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Pick scorers.</b> Code checks first, then an LLM judge with a rubric calibrated against human labels; humans review a sample.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Gate releases.</b> Run on every prompt, model or index change in CI; block when scores drop past a threshold.</div></div>
+    <div class="qrow"><span class="num">6</span><div><b>Learn online.</b> Feedback, escalations and A/B tests; every production failure becomes a new golden-set case.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-table"></i></span>Example scenario</div><p>A team changed its chunk size and answers "felt better". The golden set showed <b>recall@5 fell</b> on table-heavy documents. They kept the new size for prose and the <b>old size for tables</b>. Without the eval they'd have shipped a hidden regression.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Say "I'd <b>hand-label 50 examples</b> this week", not "I'd build a huge benchmark". A practical first step wins.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 05 · Prove it works</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">The metrics, in plain words</h2>
+  <table class="t">
+    <tr><th style="width:19%">Metric</th><th style="width:38%">Question it answers</th><th>How to measure it</th></tr>
+    <tr><td>Recall@k</td><td>Is the right chunk anywhere in the top k?</td><td>Label the source chunk for each golden question</td></tr>
+    <tr><td>MRR / nDCG</td><td>Is it near the top?</td><td>Rank of the first relevant chunk</td></tr>
+    <tr><td>Faithfulness</td><td>Is every claim backed by the retrieved context?</td><td>LLM judge or NLI model, claim by claim</td></tr>
+    <tr><td>Correctness</td><td>Does it match the expected answer?</td><td>Compare with the reference; LLM judge</td></tr>
+    <tr><td>Relevance</td><td>Does it actually answer the question asked?</td><td>LLM judge with a rubric</td></tr>
+    <tr><td>Format</td><td>Valid JSON? Citation present?</td><td>Plain code checks: fast and free</td></tr>
+    <tr><td>Latency, cost</td><td>Can we afford it at scale?</td><td>Traces: p95, tokens per request</td></tr>
+    <tr><td>Resolution</td><td>Did it solve the user's problem?</td><td>Escalations, feedback, A/B tests</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Testing with a handful of favourite questions</li>
+        <li>One end-to-end score that hides which component failed</li>
+        <li>Trusting an LLM judge nobody compared with humans</li>
+        <li>A golden set that never grows after launch</li>
+        <li>Only happy-path questions; no out-of-scope or tricky ones</li>
+      </ul></div>
+    <div class="script"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+      <p>"I evaluate in layers on a <b>golden set</b>: a few hundred real questions with expected answers and sources, including edge and out-of-scope cases. For retrieval, <b>recall@k and MRR</b>. For answers, <b>faithfulness</b> to the context, correctness against the reference, and format checks. Code checks run first, then an LLM judge with a rubric I've <b>calibrated against human labels</b>, plus human review of a sample. It runs in CI on every prompt, model or index change and blocks regressions. After launch, feedback and escalations feed new cases back in."</p></div>
+  </div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"How do you trust an LLM judge?"</h3><p>Hand-label ~100 examples and measure agreement with the judge; refine the rubric; ask for reasons, not just scores; prefer a strong model that isn't the one being judged.</p></div>
+    <div class="card"><h3>"How big should the golden set be?"</h3><p>Start with 50–100 to move fast, grow to a few hundred covering every intent, and make each slice big enough that a drop is visible.</p></div>
+    <div class="card"><h3>"No reference answers?"</h3><p>Use reference-free checks: faithfulness to the context, relevance, pairwise comparison between versions, and human preference.</p></div>
+    <div class="card"><h3>"How do you evaluate an agent?"</h3><p>Also score the path: right tools, right order, no wasted steps, task success rate, and cost per completed task.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">Your team wants to switch to a cheaper model next week. <b>Design the evaluation that decides yes or no:</b> what you measure, on how many examples, and which result blocks the switch.</p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Golden set</span><span class="chip">Recall@k</span><span class="chip">Faithfulness</span><span class="chip">LLM-as-judge</span><span class="chip">Human review</span><span class="chip">CI regression gate</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="04-provider-outage.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="06-caching.html">Next →</a></div></nav>
+
+</body></html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10 · Full architecture · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 10 · Full architecture.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 22}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="09-scale.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="cheat-sheet.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 10 · Part 1 · Build it</div>
+    <h1>Draw the complete architecture, query to response</h1>
+    <div class="sub">The capstone: the whole system on one whiteboard, in five minutes</div>
+    <div class="bn">10</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">This checks whether you can <b>hold the whole system in your head</b> and explain it simply. Draw in a fixed order: the <b>request path</b>, then the <b>ingestion</b> that feeds it, then the <b>bands</b> that keep it honest. Then walk one real query through it.</p>
+      <p>Don't open with framework names. Boxes first; tools later, and only if asked.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>Three passes:</b> 1) the request path, 2) the data that feeds it, 3) what keeps it safe and measured.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Can you explain a complex system clearly, and say why every box exists?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12">
+    <style>.ab{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 18px;position:relative}.ab .node{position:relative;flex-direction:column;align-items:flex-start;gap:1px;min-height:46px}.ab .node .num{position:absolute;right:-7px;top:-7px;width:17px;height:17px;font-size:8.5px}.ab .node b{font:600 10px Inter;color:inherit}.ab .ar{position:absolute;color:var(--leaf);font-size:13px}</style>
+    <div class="lbl" style="color:var(--muted)">Pass 1 · the request path</div>
+    <div class="ab">
+      <div class="node dk"><span class="num">1</span><b><i class="ti ti-user"></i> User</b><small>web, app, API</small></div>
+      <div class="node"><span class="num">2</span><b><i class="ti ti-lock-access"></i> API gateway</b><small>auth, limits, trace ID</small></div>
+      <div class="node"><span class="num">3</span><b><i class="ti ti-route"></i> Orchestrator</b><small>rewrite, route</small></div>
+      <div class="node"><span class="num">4</span><b><i class="ti ti-stack-2"></i> Cache</b><small>exact + semantic</small></div>
+      <div class="node"><span class="num">5</span><b><i class="ti ti-database-search"></i> Retrieval</b><small>hybrid, ACL, rerank</small></div>
+      <div class="node dk"><span class="num">9</span><b><i class="ti ti-message-check"></i> Answer</b><small>streamed + citations</small></div>
+      <div class="node"><span class="num">8</span><b><i class="ti ti-shield-check"></i> Guardrails</b><small>grounding, PII, format</small></div>
+      <div class="node"><span class="num">7</span><b><i class="ti ti-router"></i> LLM gateway</b><small>primary + fallback</small></div>
+      <div class="node"><span class="num">6</span><b><i class="ti ti-template"></i> Prompt builder</b><small>versioned template</small></div>
+      <div class="node" style="background:var(--card);border-style:dashed"><b><i class="ti ti-database"></i> Index</b><small>vectors + keywords</small></div>
+    </div>
+    <div style="display:flex;justify-content:space-around;font:600 8.5px Inter;color:var(--muted);margin:5px 0 0">
+      <span>top row runs left → right, then down into 6</span><span>bottom row runs right → left to the answer</span>
+    </div>
+    <div class="lbl mt10" style="color:var(--muted)">Pass 2 · ingestion, feeding the index</div>
+    <div style="display:flex;gap:4px;align-items:stretch">
+      <div class="node" style="flex:1"><i class="ti ti-files"></i><div>Sources</div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-file-text"></i><div>Parse + chunk</div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-vector"></i><div>Embed</div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-database"></i><div>Index (↑ step 5)</div></div>
+    </div>
+    <div class="lbl mt10" style="color:var(--muted)">Pass 3 · the bands around everything</div>
+    <div class="g3" style="gap:6px">
+      <div class="node" style="background:var(--mint2)"><i class="ti ti-checklist"></i><div>Evals in CI<small>golden set, gates (Q05)</small></div></div>
+      <div class="node" style="background:var(--mint2)"><i class="ti ti-chart-line"></i><div>Tracing + monitoring<small>speed, cost, quality (Q08)</small></div></div>
+      <div class="node" style="background:var(--mint2)"><i class="ti ti-shield-lock"></i><div>Security<small>secrets, injection, PII</small></div></div>
+    </div>
+    <div class="cap"><b>FIGURE 10.1</b>The whole system in three passes. The numbers match the walkthrough on the next page.</div>
+  </div>
+  <h2 class="mt12">Draw it in five minutes</h2>
+  <div class="steps" style="margin-top:8px">
+    <div class="s"><div class="c"><i class="ti ti-help"></i></div>0:00<small>confirm the use case</small></div>
+    <div class="s"><div class="c"><i class="ti ti-arrow-right"></i></div>0:30<small>request path, boxes only</small></div>
+    <div class="s"><div class="c"><i class="ti ti-database"></i></div>2:00<small>ingestion underneath</small></div>
+    <div class="s"><div class="c"><i class="ti ti-layout-sidebar"></i></div>3:00<small>evals, monitoring, security</small></div>
+    <div class="s"><div class="c"><i class="ti ti-walk"></i></div>4:00<small>walk one query through</small></div>
+    <div class="s"><div class="c"><i class="ti ti-scale"></i></div>5:00<small>name two trade-offs</small></div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-chalkboard"></i></span>What a strong board looks like</div>
+      <ul class="dots" style="margin:0">
+        <li>Every box labelled; arrows flow one way</li>
+        <li><b>Numbers next to boxes</b>: docs, QPS, p95 target, cost per query</li>
+        <li>Failure paths (timeouts, fallbacks, empty results) in a second colour</li>
+        <li>Question numbers from this guide written beside the boxes they answer</li>
+      </ul></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Leave <b>space on the right</b>. Interviewers will ask you to add agents, tools or a second region.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 10 · Build it</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">Walk one query through it</h2>
+  <p style="color:var(--muted);margin-bottom:6px">"Can an intern take casual leave in the first month?"</p>
+  <div class="g2" style="gap:3px 18px">
+    <div class="qrow"><span class="num">2</span><div>Gateway checks the token, tenant and rate limit, and starts a trace.</div></div>
+    <div class="qrow"><span class="num">6</span><div>Prompt builder adds instructions, the 6 chunks with IDs, and the question.</div></div>
+    <div class="qrow"><span class="num">3</span><div>Orchestrator tidies the query and routes it as a policy question.</div></div>
+    <div class="qrow"><span class="num">7</span><div>LLM gateway calls the primary model with a timeout and streams tokens.</div></div>
+    <div class="qrow"><span class="num">4</span><div>Cache miss: the key includes role = intern and the index version.</div></div>
+    <div class="qrow"><span class="num">8</span><div>Guardrails confirm the claim matches "Leave Policy §3.2"; no PII.</div></div>
+    <div class="qrow"><span class="num">5</span><div>Hybrid search over documents interns may see; rerank 40 → 6.</div></div>
+    <div class="qrow"><span class="num">9</span><div>The answer streams with its citation, gets cached, and the trace is saved.</div></div>
+  </div>
+  <h2 class="mt12">Why each box exists</h2>
+  <table class="t">
+    <tr><th style="width:22%">Box</th><th>Why it exists</th><th style="width:28%">If it's missing</th><th style="width:9%">Q</th></tr>
+    <tr><td>API gateway</td><td>Auth, rate limits, trace IDs</td><td>Abuse, no way to debug</td><td>08</td></tr>
+    <tr><td>Orchestrator</td><td>Rewrite, route, run steps in parallel</td><td>Slow, one-size-fits-all</td><td>03</td></tr>
+    <tr><td>Cache</td><td>Skip repeated work</td><td>Paying twice for the same answer</td><td>06</td></tr>
+    <tr><td>Retrieval + rerank</td><td>Right context, right permissions</td><td>Wrong or leaked answers</td><td>01, 09</td></tr>
+    <tr><td>LLM gateway</td><td>Timeouts, fallbacks, routing</td><td>Outage = downtime</td><td>04</td></tr>
+    <tr><td>Guardrails</td><td>Grounding, PII, format</td><td>Confident wrong answers</td><td>07</td></tr>
+    <tr><td>Evals + monitoring</td><td>Prove and watch quality</td><td>Silent regressions</td><td>05, 08</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Opening with "I'd use LangChain and Pinecone"</li>
+        <li>Forgetting the ingestion pipeline</li>
+        <li>Only the happy path: no timeouts, fallbacks or empty results</li>
+        <li>No numbers anywhere on the board</li>
+        <li>Crossing arrows and unlabelled boxes</li>
+      </ul></div>
+    <div class="script"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+      <p>"Request path first: the user hits an <b>API gateway</b> for auth, limits and a trace ID. An <b>orchestrator</b> rewrites and routes the query, checks a <b>cache</b>, then runs <b>hybrid retrieval</b> filtered by permissions and reranks. A <b>prompt builder</b> assembles a versioned prompt; an <b>LLM gateway</b> calls the model with timeouts and fallbacks, streaming through <b>guardrails</b>. Underneath, <b>ingestion</b> keeps the index fresh. Around it all: evals, monitoring and security. Now let me walk one query through it…"</p></div>
+  </div>
+  <div class="g2 fu mt12" style="gap:8px">
+    <div class="card"><h3>"Where do agents and tools fit?"</h3><p>The orchestrator becomes an agent loop: the model picks tools step by step, with a step limit, per-tool permissions, and human approval for risky actions.</p></div>
+    <div class="card"><h3>"What changes for multi-tenant SaaS?"</h3><p>Tenant ID everywhere: cache keys, retrieval filters, rate limits, cost tracking, and separate indexes or keys for the largest tenants.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">Set a 5-minute timer and draw this from memory for a <b>"chat with your bank statements"</b> app. Then walk one query through it out loud.</p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Request path first</span><span class="chip">Ingestion below</span><span class="chip">Side bands</span><span class="chip">Walk one query</span><span class="chip">Name trade-offs</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="09-scale.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="cheat-sheet.html">Next →</a></div></nav>
+
+</body></html>

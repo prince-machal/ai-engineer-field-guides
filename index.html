@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Engineer Field Guides · Prince Machal</title>
+<meta name="description" content="Free, visual field guides for AI Engineers: system design, RAG, evals and more.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="assets/guide.css" rel="stylesheet">
+<style>
+body{background:var(--bg);padding:0}
+.wrap{max-width:860px;margin:0 auto;padding:48px 20px 60px}
+.hero h1{font-size:44px;margin-top:10px}
+.hero p{font:500 16px/1.55 Fraunces;max-width:560px;margin-top:12px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:34px}
+.gcard{display:block;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;transition:border-color .15s}
+.gcard:hover{border-color:var(--leaf)}
+.gcard .n{font:700 46px/1 Fraunces;color:var(--leaf)}
+.gcard h2{font-size:21px;margin-top:10px}
+.gcard p{font-size:13px;color:var(--muted);margin:6px 0 12px}
+.gcard.soon{border-style:dashed;background:transparent}
+.foot{margin-top:40px;font-size:12px;color:var(--muted);border-top:1.5px solid var(--line);padding-top:14px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="hero">
+    <div class="lbl"><span class="ic"><i class="ti ti-book"></i></span>Free field guides</div>
+    <h1>AI Engineer Field Guides</h1>
+    <p>Visual, interview-ready guides on building AI systems that hold up in production. Open any page directly; no sign-up, no 100-page PDF to scroll.</p>
+  </div>
+  <div class="list">
+    <a class="gcard" href="ai-system-design/">
+      <div class="n">10</div>
+      <h2>AI System Design</h2>
+      <p>The 10 questions that decide the whiteboard round, each with a diagram, trade-offs, mistakes and a 60-second answer.</p>
+      <span class="chip">RAG</span><span class="chip">Latency</span><span class="chip">Evals</span><span class="chip">Caching</span><span class="chip">Scale</span>
+    </a>
+    <div class="gcard soon">
+      <div class="n" style="color:var(--line)">+</div>
+      <h2 style="color:var(--muted)">More coming</h2>
+      <p>Tell me on LinkedIn which topic you want next.</p>
+    </div>
+  </div>
+  <div class="foot">By Prince Machal · Gen AI Engineer · Free to share with credit</div>
+</div>
+</body></html>

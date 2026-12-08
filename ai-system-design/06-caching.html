@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · Caching · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 06 · Caching.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 14}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="05-evaluation.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="07-hallucinations.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 06 · Part 2 · Make it fast</div>
+    <h1>Where would you add caching?</h1>
+    <div class="sub">Five places to cache, and the key that keeps each one correct</div>
+    <div class="bn">06</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">LLM calls are slow and paid per token, so repeated work is expensive. Caching can sit at <b>five levels</b>, from the whole answer down to the provider's prompt prefix. Each saves something different and <b>breaks in a different way</b>.</p>
+      <p>Storing the value is easy. The hard part is the <b>cache key</b>: it must include everything that could change the answer, and nothing that would leak one user's answer to another.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>A wrong cache hit is worse than a miss.</b> Optimise for correctness first, hit rate second.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Do you know where caching is safe, how you invalidate it, and the specific risk of semantic caching?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12">
+    <style>.cl{display:grid;grid-template-columns:24px 150px 1fr 120px;gap:8px;align-items:center;padding:6px 8px;border-radius:9px;background:var(--mint);margin-bottom:4px;font-size:10px}.cl b{font-size:10.5px}.cl .k{color:var(--muted)}.cl .sv{font-weight:600;color:var(--green);text-align:right}</style>
+    <div class="lbl" style="color:var(--muted)">A query travels down until something answers it</div>
+    <div class="cl"><span class="num">1</span><b>Exact response cache</b><span class="k">normalised query + scope + versions → full answer</span><span class="sv">skips everything</span></div>
+    <div class="cl"><span class="num">2</span><b>Semantic cache</b><span class="k">a very similar past question → its answer</span><span class="sv">skips everything</span></div>
+    <div class="cl"><span class="num">3</span><b>Retrieval cache</b><span class="k">query + filters + index version → chunk IDs</span><span class="sv">skips search + rerank</span></div>
+    <div class="cl"><span class="num">4</span><b>Embedding cache</b><span class="k">hash of text + model → vector</span><span class="sv">skips embedding calls</span></div>
+    <div class="cl" style="margin-bottom:0;background:var(--mint2)"><span class="num">5</span><b>Prompt prefix cache</b><span class="k">static system prompt, tools, long docs (at the provider)</span><span class="sv">cuts TTFT + input cost</span></div>
+    <div class="cap"><b>FIGURE 6.1</b>Five cache levels. Self-hosted models add a sixth: the KV cache inside the inference server.</div>
+  </div>
+  <h2 class="mt12">Answer it in six steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Check for repetition.</b> Log queries; measure how often the same or similar questions repeat. No repeats, no response cache.</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Exact cache first.</b> Normalise the query, hash it with the full key, store in Redis with a TTL.</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Semantic cache, carefully.</b> Only for FAQ-style, non-personal questions, with a strict threshold tuned on labelled pairs.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Cache inputs, too.</b> Embeddings by text hash; retrieval results per query and index version.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Prompt caching.</b> Put static content first (instructions, tools, long docs) and dynamic content last.</div></div>
+    <div class="qrow"><span class="num">6</span><div><b>Invalidate and measure.</b> Versions in the key, TTLs; track hit rate <i>and</i> wrong or stale answers.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-beach"></i></span>Example scenario</div><p>An HR bot gets "how many casual leaves do I get?" hundreds of times a day. Exact and semantic caches answer most repeats in milliseconds. When the leave policy changes, the <b>index version in the key</b> changes, so every old answer expires at once.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Say what you would <b>not</b> cache: personalised answers, account data, anything where freshness beats speed.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 06 · Make it fast</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">Each cache, its key and its risk</h2>
+  <table class="t">
+    <tr><th style="width:18%">Layer</th><th style="width:32%">Key</th><th style="width:25%">Main risk</th><th>Invalidate on</th></tr>
+    <tr><td>Exact response</td><td>Normalised query, tenant, role, language, model, prompt and index versions</td><td>Stale answer</td><td>TTL; any version change</td></tr>
+    <tr><td>Semantic response</td><td>Query embedding, similarity above a threshold</td><td>Wrong match: "cancel" vs "don't cancel"</td><td>Same, plus a strict threshold</td></tr>
+    <tr><td>Retrieval</td><td>Query, filters, index version</td><td>Stale results</td><td>Index version</td></tr>
+    <tr><td>Embedding</td><td>Hash of text + model name</td><td>Almost none</td><td>Embedding model change</td></tr>
+    <tr><td>Prompt prefix</td><td>Static prefix, managed by the provider</td><td>None</td><td>Any change to the prefix</td></tr>
+  </table>
+  <div class="g2 mt12" style="grid-template-columns:1.1fr 1fr">
+    <div class="mono"><span class="hd">cache.py · a key that stays correct</span>def cache_key(query, user):
+    q = " ".join(query.lower().split())  <span class="cm"># normalise</span>
+    parts = [
+        q,
+        user.tenant, user.role,          <span class="cm"># who may see it</span>
+        user.language,
+        MODEL, PROMPT_VERSION,           <span class="cm"># what produced it</span>
+        INDEX_VERSION,                   <span class="cm"># what it was based on</span>
+    ]
+    raw = "|".join(parts).encode()
+    return "ans:" + sha256(raw).hexdigest()</div>
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Model, prompt or index version missing from the key</li>
+        <li>A loose semantic threshold that merges opposite questions</li>
+        <li>A personalised answer served to another user</li>
+        <li>Caching error responses</li>
+        <li>Tracking hit rate but never wrong or stale answers</li>
+      </ul></div>
+  </div>
+  <div class="script mt12"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+    <p>"First I'd check that queries actually repeat. Then I'd cache at several levels: an <b>exact response cache</b> in Redis keyed on the normalised query plus everything that changes the answer (tenant, role, language, model, prompt and index versions); for public FAQ-style questions, a <b>semantic cache</b> with a strict threshold tuned on labelled pairs; below that, <b>embedding and retrieval caches</b>; and provider <b>prompt caching</b> with static content first. Invalidation is by version in the key plus TTLs, and I'd track wrong hits as closely as hit rate."</p></div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"How do you pick the semantic threshold?"</h3><p>Label a few hundred query pairs as same or different intent and choose the threshold that keeps false hits near zero. Recheck as traffic changes.</p></div>
+    <div class="card"><h3>"Where would you store it?"</h3><p>Redis or Memcached for exact keys; a vector index for semantic lookups. Both with TTLs and size limits.</p></div>
+    <div class="card"><h3>"Can caching break compliance?"</h3><p>Yes, if cached answers hold personal data or outlive a deletion request. Keep PII out of shared caches; expire per retention rules.</p></div>
+    <div class="card"><h3>"What hit rate is good?"</h3><p>It depends on traffic: support bots repeat a lot, research tools barely do. Measure repetition before building.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">A travel assistant answers "what's the baggage allowance?" and "where's my booking PNR123?". <b>Which can be cached, at which level, and with what key?</b></p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Exact cache</span><span class="chip">Semantic cache</span><span class="chip">Retrieval cache</span><span class="chip">Embedding cache</span><span class="chip">Prompt caching</span><span class="chip">Versioned keys</span><span class="chip">TTL</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="05-evaluation.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="07-hallucinations.html">Next →</a></div></nav>
+
+</body></html>

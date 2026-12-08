@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · Production-ready RAG · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 01 · Production-ready RAG.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 4}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="the-map.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="02-rag-vs-fine-tuning.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 01 · Part 1 · Build it</div>
+    <h1>Design a production-ready RAG system</h1>
+    <div class="sub">From "embed and search" to a system that is fresh, permission-aware and measurable</div>
+    <div class="bn">01</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">Every candidate says "embed the documents, store them in a vector DB, send the top chunks to the LLM". A <b>production</b> answer adds what that misses: <b>two pipelines</b>, hybrid search, reranking, permissions, freshness and a way to measure quality.</p>
+      <p>Retrieval-augmented generation (RAG) means the model answers from documents you fetch at query time instead of from memory. The fetching is where most of the engineering, and most of the failures, live.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>RAG is a search problem first.</b> If the right chunk isn't retrieved, no prompt or model can save the answer.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Do you know the moving parts beyond the vector DB, and can you say which one you'd tune first and why?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12">
+    <div class="lbl" style="color:var(--muted)">Offline · ingestion, runs on every document change</div>
+    <div style="display:flex;gap:4px;align-items:stretch">
+      <div class="node" style="flex:1"><i class="ti ti-files"></i><div>Sources<small>PDF, wiki, tickets</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-file-text"></i><div>Parse<small>by structure</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-cut"></i><div>Chunk<small>+ metadata, ACL</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-vector"></i><div>Embed<small>batched</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node dk" style="flex:1.1"><i class="ti ti-database"></i><div>Index<small>vectors + keywords</small></div></div>
+    </div>
+    <div class="lbl mt10" style="color:var(--muted)">Online · every query</div>
+    <div style="display:flex;gap:4px;align-items:stretch">
+      <div class="node" style="flex:1"><i class="ti ti-user"></i><div>Query<small>+ user's groups</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-wand"></i><div>Rewrite<small>fix, expand</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node dk" style="flex:1.1"><i class="ti ti-filter"></i><div>Hybrid search<small>permission filter</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-sort-descending"></i><div>Rerank<small>50 → 6</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-brain"></i><div>LLM<small>grounded prompt</small></div></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="node" style="flex:1"><i class="ti ti-message-check"></i><div>Answer<small>+ citations</small></div></div>
+    </div>
+    <div class="cap"><b>FIGURE 1.1</b>Two pipelines share one index. Most RAG bugs are ingestion bugs (bad parsing, lost titles, missing permissions) that only show up at query time.</div>
+  </div>
+  <h2 class="mt12">Answer it in six steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Clarify.</b> How many documents, which types, how often they change, who can see what, latency target, must answers cite sources?</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Ingest.</b> Parse by structure (headings, tables, lists), clean, de-duplicate, and attach metadata: source, date, owner, access groups.</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Chunk.</b> Structure-aware chunks of roughly 300–800 tokens with ~10–15% overlap; repeat the section title inside each chunk.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Retrieve.</b> Hybrid search: keywords catch exact terms (order IDs, error codes), vectors catch meaning. Filter by the user's permissions <i>before</i> ranking.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Rerank and assemble.</b> A cross-encoder reranks the top ~50 hits; keep the best 5–8, ordered, each with an ID to cite.</div></div>
+    <div class="qrow"><span class="num">6</span><div><b>Generate and guard.</b> Answer only from the context, cite IDs, say "I don't know" otherwise. Stream the reply, log the trace.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-building-bank"></i></span>Example scenario</div><p>An insurer's claims-help bot searches 40,000 policy documents. Version one used vectors only and kept missing policy codes like "HLT-2291". <b>Adding keyword search</b> fixed exact matches; <b>adding a reranker</b> fixed the order. Same LLM, much better answers.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Draw the <b>offline pipeline first</b>. It shows you remember that documents change after launch, which most candidates forget.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 01 · Build it</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">Decisions that matter</h2>
+  <table class="t">
+    <tr><th style="width:17%">Decision</th><th style="width:32%">Options</th><th>Sensible default, and why</th></tr>
+    <tr><td>Chunking</td><td>Fixed size · sentence · structure-aware · semantic</td><td>Structure-aware with overlap. Tune size by measuring recall@k, not by feel</td></tr>
+    <tr><td>Embedding model</td><td>Hosted API · open-source · multilingual</td><td>Multilingual if users mix Hindi and English. Benchmark on <b>your</b> queries, not a leaderboard</td></tr>
+    <tr><td>Vector store</td><td>pgvector · Qdrant · Weaviate · Pinecone · OpenSearch</td><td>pgvector if you already run Postgres and have up to a few million vectors; a dedicated engine beyond that</td></tr>
+    <tr><td>Retrieval</td><td>Vector only · keyword only · hybrid</td><td>Hybrid, merged with reciprocal rank fusion. Cheap to add, fixes exact-term misses</td></tr>
+    <tr><td>Reranker</td><td>None · cross-encoder · LLM reranking</td><td>Cross-encoder on the top 30–50. Usually the biggest quality gain per millisecond</td></tr>
+    <tr><td>Context size</td><td>3 to 20+ chunks</td><td>5–8 strong chunks. More adds cost, latency and the "lost in the middle" effect</td></tr>
+    <tr><td>Freshness</td><td>Nightly full re-index · incremental</td><td>Incremental: hash each document, re-embed only what changed, delete what was removed</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Vector search only, so exact terms like "ERR-4012" are missed</li>
+        <li>Asking the LLM to hide documents a user shouldn't see, instead of filtering before retrieval</li>
+        <li>Chunks cut through tables and sentences; section titles lost</li>
+        <li>Stuffing 20 chunks into the prompt "to be safe"</li>
+        <li>No golden set, so nobody can tell if a change helped</li>
+      </ul></div>
+    <div class="script"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+      <p>"I'd build <b>two pipelines</b>. Offline: connectors pull documents, we parse by structure, chunk around 500 tokens with overlap, attach metadata including access groups, embed, and index into a vector store and a keyword index. Online: rewrite the query, run <b>hybrid search filtered by the user's permissions</b>, rerank the top 50 with a cross-encoder, and give the best 5–8 chunks to the LLM with instructions to answer only from them and cite. Around it: incremental re-indexing, a golden set for recall and faithfulness, and a trace for every request."</p></div>
+  </div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"How do you pick the chunk size?"</h3><p>Build a small golden set, try two or three sizes, compare recall@5 and answer faithfulness. Pick the smallest size that doesn't hurt recall.</p></div>
+    <div class="card"><h3>"What about tables and scanned PDFs?"</h3><p>Layout-aware parsing; keep each table whole as markdown; OCR for scans; add a one-line summary of each table as an extra searchable chunk.</p></div>
+    <div class="card"><h3>"You change the embedding model. Now what?"</h3><p>Old and new vectors aren't comparable. Build a new index in parallel, backfill, evaluate, switch reads, keep the old index for rollback.</p></div>
+    <div class="card"><h3>"Many customers on one system?"</h3><p>Tenant ID on every chunk with a mandatory filter, or a separate namespace per large or regulated tenant. Never rely on the prompt for isolation.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">Design an HR policy assistant for 5,000 employees. Managers can see salary bands, others can't. Policies change monthly; questions come in English and Hindi. <b>Where does the permission check live, and what triggers re-indexing?</b></p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Two pipelines</span><span class="chip">Chunking</span><span class="chip">Hybrid search</span><span class="chip">Reranker</span><span class="chip">Permission filter</span><span class="chip">Citations</span><span class="chip">Incremental re-index</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="the-map.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="02-rag-vs-fine-tuning.html">Next →</a></div></nav>
+
+</body></html>

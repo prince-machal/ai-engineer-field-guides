@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contents · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: Contents.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 0}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a class="dl" href="AI-System-Design-Field-Guide.pdf" download>Download PDF</a><a href="how-to-answer.html">Next →</a></div></nav>
+<section class="page fixed" style="background:#E5F0D8;padding:30px 44px">
+  <div class="ring" style="position:absolute;width:620px;height:620px;left:90px;top:330px;border:1.5px solid #C9DFB4;border-radius:50%"></div>
+  <div style="position:absolute;width:460px;height:460px;left:170px;top:410px;border:1.5px dashed #B5D49A;border-radius:50%"></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative">
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="width:38px;height:38px;border-radius:10px;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 15px Fraunces">PM</div>
+      <div><div style="font:700 15px Fraunces;color:var(--deep)">Prince Machal</div><div style="font:600 7.5px Inter;letter-spacing:.16em;color:var(--green);text-transform:uppercase">Gen AI Engineer · Backend &amp; LLM systems</div></div>
+    </div>
+    <div style="text-align:right"><div style="font:700 8px Inter;letter-spacing:.16em;color:var(--green);text-transform:uppercase">Interview edition</div><div style="font:700 17px Fraunces;color:var(--deep)">2026</div></div>
+  </div>
+  <div style="position:relative;margin-top:46px">
+    <div class="lbl" style="margin-bottom:10px">The field guide</div>
+    <div style="font:700 66px/0.98 Fraunces;color:var(--deep);letter-spacing:-.02em">AI System<br>Design</div>
+    <div style="font:600 25px/1.2 Fraunces;color:var(--green);margin-top:10px">for AI Engineer interviews</div>
+    <p style="font-size:12.5px;max-width:430px;margin-top:12px;line-height:1.55">The <b>10 questions</b> that decide the whiteboard round, each explained in plain language with a diagram, the trade-offs, the common mistakes and a <b>60-second answer</b> you can say out loud.</p>
+  </div>
+  <!-- orbit -->
+  <div style="position:absolute;left:397px;top:640px;width:0;height:0">
+    <div style="position:absolute;left:-58px;top:-58px;width:116px;height:116px;border-radius:50%;background:var(--card);border:2px solid var(--leaf);display:grid;place-items:center;text-align:center">
+      <div><div style="width:46px;height:46px;border-radius:12px;background:var(--leaf);color:var(--deep);display:grid;place-items:center;margin:0 auto;font-size:26px"><i class="ti ti-brain"></i></div><div style="font:700 8px Inter;letter-spacing:.16em;color:var(--deep);margin-top:5px">LLM SYSTEM</div></div>
+    </div>
+    <div style="position:absolute;left:-26px;top:-206px;text-align:center;width:52px"><div class="orb"><i class="ti ti-database-search"></i></div><div class="ol">RAG</div></div>
+    <div style="position:absolute;left:120px;top:-152px;text-align:center;width:52px"><div class="orb"><i class="ti ti-arrows-shuffle"></i></div><div class="ol">RAG vs FT</div></div>
+    <div style="position:absolute;left:180px;top:-26px;text-align:center;width:52px"><div class="orb"><i class="ti ti-bolt"></i></div><div class="ol">Latency</div></div>
+    <div style="position:absolute;left:120px;top:100px;text-align:center;width:52px"><div class="orb"><i class="ti ti-cloud-off"></i></div><div class="ol">Outages</div></div>
+    <div style="position:absolute;left:-26px;top:154px;text-align:center;width:52px"><div class="orb"><i class="ti ti-checklist"></i></div><div class="ol">Evals</div></div>
+    <div style="position:absolute;left:-172px;top:100px;text-align:center;width:52px"><div class="orb"><i class="ti ti-stack-2"></i></div><div class="ol">Caching</div></div>
+    <div style="position:absolute;left:-232px;top:-26px;text-align:center;width:52px"><div class="orb"><i class="ti ti-shield-check"></i></div><div class="ol">Hallucinations</div></div>
+    <div style="position:absolute;left:-172px;top:-152px;text-align:center;width:52px"><div class="orb"><i class="ti ti-chart-line"></i></div><div class="ol">Monitoring</div></div>
+  </div>
+  <style>.orb{width:46px;height:46px;border-radius:50%;background:var(--card);border:1.5px solid var(--leaf);display:grid;place-items:center;font-size:21px;color:var(--green);margin:0 auto}.ol{font:600 9px Inter;color:var(--deep);margin-top:4px;white-space:nowrap;margin-left:-20px;margin-right:-20px}</style>
+  <div style="position:absolute;right:46px;top:548px;width:112px;height:112px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;text-align:center">
+    <div><div style="font:700 34px/1 Fraunces;color:var(--deep)">10</div><div style="font:700 7.5px Inter;letter-spacing:.14em;color:var(--deep);margin-top:3px">QUESTIONS<br>26 PAGES</div></div>
+  </div>
+  <div style="position:absolute;right:46px;top:858px;width:178px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center">
+    <div style="width:54px;height:54px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 19px Fraunces;margin:0 auto">PM</div>
+    <div style="font:700 7.5px Inter;letter-spacing:.16em;color:var(--green);margin-top:7px">WRITTEN BY</div>
+    <div style="font:700 15px Fraunces;color:var(--deep)">Prince Machal</div>
+    <div style="font-size:9px;color:var(--muted);line-height:1.4">Gen AI Engineer<br>RAG · agents · LLM backends</div>
+  </div>
+  <div style="position:absolute;left:44px;right:44px;bottom:26px;border-top:1.5px solid #C9DFB4;padding-top:11px;text-align:center;font:600 8px/2 Inter;letter-spacing:.16em;color:var(--deep)">
+    RAG · FINE-TUNING · LATENCY · RELIABILITY · EVALS · CACHING<br>HALLUCINATIONS · MONITORING · SCALE · ARCHITECTURE
+  </div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Before you begin</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <div class="mt16"><span class="pill">Contents</span></div>
+  <h1 class="mt8">What's inside</h1>
+  <p class="lead mt6" style="max-width:600px">Ten questions, two pages each. Every question follows the same shape, so you can learn the <b>pattern of a strong answer</b>, not just the answers.</p>
+  <style>.toc{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}.toc .ti2{width:30px;height:30px;border-radius:9px;background:var(--mint);border:1.5px solid var(--line);display:grid;place-items:center;color:var(--green);font-size:15px;flex:none}.toc .tt{flex:1;font:700 12.5px/1.25 Fraunces;color:var(--deep)}.toc .tt small{display:block;font:400 9.5px Inter;color:var(--muted);margin-top:2px}.toc .pn{font:700 12px Fraunces;color:var(--deep)}.toc .tag{font:600 7.5px Inter;letter-spacing:.12em;color:var(--green);text-transform:uppercase}</style>
+  <div class="g2 mt12" style="gap:28px">
+    <div>
+      <div class="lbl">Start here</div>
+      <a class="toc" href="how-to-answer.html"><div class="ti2"><i class="ti ti-route"></i></div><div class="tt">How to answer any AI system design question<small>The 6-step framework and a 45-minute plan</small></div><div class="pn">3</div></a>
+      <a class="toc" href="the-map.html"><div class="ti2"><i class="ti ti-map-2"></i></div><div class="tt">One map for the whole system<small>Where each question lives</small></div><div class="pn">4</div></a>
+      <div class="lbl mt12">The ten questions</div>
+      <a class="toc" href="01-production-rag.html"><div class="ti2"><i class="ti ti-database-search"></i></div><div class="tt"><span class="tag">01 · Build it</span><br>Design a production-ready RAG system<small>Ingestion, hybrid search, reranking, permissions</small></div><div class="pn">5</div></a>
+      <a class="toc" href="02-rag-vs-fine-tuning.html"><div class="ti2"><i class="ti ti-arrows-shuffle"></i></div><div class="tt"><span class="tag">02 · Build it</span><br>RAG or fine-tuning?<small>Knowledge vs behaviour, and when to use both</small></div><div class="pn">7</div></a>
+      <a class="toc" href="03-latency.html"><div class="ti2"><i class="ti ti-bolt"></i></div><div class="tt"><span class="tag">03 · Make it fast</span><br>Cut latency, keep quality<small>Latency budgets, streaming, routing, prompt caching</small></div><div class="pn">9</div></a>
+      <a class="toc" href="04-provider-outage.html"><div class="ti2"><i class="ti ti-cloud-off"></i></div><div class="tt"><span class="tag">04 · Make it reliable</span><br>When the LLM provider goes down<small>Timeouts, retries, fallbacks, circuit breakers</small></div><div class="pn">11</div></a>
+      <a class="toc" style="border:0" href="05-evaluation.html"><div class="ti2"><i class="ti ti-checklist"></i></div><div class="tt"><span class="tag">05 · Prove it works</span><br>Evaluate an AI system<small>Golden sets, retrieval and answer metrics, LLM judges</small></div><div class="pn">13</div></a>
+    </div>
+    <div>
+      <div class="lbl">&nbsp;</div>
+      <a class="toc" href="06-caching.html"><div class="ti2"><i class="ti ti-stack-2"></i></div><div class="tt"><span class="tag">06 · Make it fast</span><br>Where caching goes<small>Exact, semantic, retrieval, embedding and prompt caches</small></div><div class="pn">15</div></a>
+      <a class="toc" href="07-hallucinations.html"><div class="ti2"><i class="ti ti-shield-check"></i></div><div class="tt"><span class="tag">07 · Make it reliable</span><br>Prevent hallucinations<small>Ground, constrain, verify, abstain</small></div><div class="pn">17</div></a>
+      <a class="toc" href="08-monitoring.html"><div class="ti2"><i class="ti ti-chart-line"></i></div><div class="tt"><span class="tag">08 · Prove it works</span><br>Monitor in production<small>Traces, the five metric families, alerts</small></div><div class="pn">19</div></a>
+      <a class="toc" href="09-scale.html"><div class="ti2"><i class="ti ti-server"></i></div><div class="tt"><span class="tag">09 · Make it fast</span><br>Scale to millions of documents<small>ANN indexes, quantisation, sharding, ingestion</small></div><div class="pn">21</div></a>
+      <a class="toc" href="10-architecture.html"><div class="ti2"><i class="ti ti-pencil"></i></div><div class="tt"><span class="tag">10 · Build it</span><br>Draw the complete architecture<small>Query to response, in five minutes</small></div><div class="pn">23</div></a>
+      <div class="lbl mt12">Finish line</div>
+      <a class="toc" style="border:0" href="cheat-sheet.html"><div class="ti2"><i class="ti ti-list-check"></i></div><div class="tt">The one-page cheat sheet<small>All ten answers in one glance</small></div><div class="pn">25</div></a>
+    </div>
+  </div>
+  <h2 class="mt16">Three ways to use this guide</h2>
+  <div class="g3 mt6">
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-flame"></i></span>Interview tomorrow</div><p style="margin:0">Read the <b>cheat sheet</b> (page 25) and say each <b>60-second answer</b> out loud once.</p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-calendar"></i></span>One week</div><p style="margin:0">Two questions a day. Do the <b>practice task</b> on paper before reading the answer.</p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-school"></i></span>Deep prep</div><p style="margin:0">Read in order, then <b>draw page 23 from memory</b> and explain it to a friend in five minutes.</p></div>
+  </div>
+  <div class="kc mt12"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>A note on numbers</div><p>Latency, cost and size figures in this guide are <b>illustrative ballparks</b> to show how to reason. Always say "roughly" in an interview, and use the numbers your own system measures.</p></div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a class="dl" href="AI-System-Design-Field-Guide.pdf" download>Download PDF</a><a href="how-to-answer.html">Next →</a></div></nav>
+<script>
+function fit(){const vw=Math.min(innerWidth,screen.width),w=Math.min(1,(vw-16)/794);document.querySelectorAll('.page.fixed').forEach(p=>p.style.zoom=vw<820?w:1)}
+fit();addEventListener('resize',fit);
+</script>
+</body></html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08 · Monitoring · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 08 · Monitoring.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 18}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="07-hallucinations.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="09-scale.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 08 · Part 4 · Prove it works</div>
+    <h1>What would you monitor in production?</h1>
+    <div class="sub">Trace every request; watch speed, cost, quality, safety and drift</div>
+    <div class="bn">08</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">Normal services fail loudly with errors and timeouts. LLM systems also fail <b>quietly</b>: a confident wrong answer still returns HTTP 200. So monitoring must cover <b>quality</b>, not just uptime.</p>
+      <p>Start with one <b>trace per request</b>: the question, retrieved chunk IDs and scores, prompt version, model and settings, the answer, guardrail decisions, latency, tokens and feedback. Langfuse, LangSmith, Arize Phoenix or OpenTelemetry can collect it.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>If it isn't traced, you can't debug it.</b> Every bad answer should be replayable from its trace.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Do you watch more than CPU and errors, and can you catch a quality drop without labels?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12">
+    <style>.sp{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;font-size:9.5px;margin-bottom:4px}.sp .bar{height:16px;border-radius:4px;background:var(--leaf);position:relative}.sp .bar span{position:absolute;left:calc(100% + 6px);top:1px;white-space:nowrap;color:var(--muted);font-size:9px}</style>
+    <div class="lbl">One trace, illustrative</div>
+    <div class="sp"><b>request · 3.2 s</b><div class="bar" style="width:86%;background:var(--deep)"></div></div>
+    <div class="sp"><span>gateway</span><div class="bar" style="width:2%;margin-left:0"><span>20 ms · user, tenant</span></div></div>
+    <div class="sp"><span>retrieval</span><div style="margin-left:1%"><div class="bar" style="width:4%"><span>90 ms · 6 chunks, top score 0.82</span></div></div></div>
+    <div class="sp"><span>rerank</span><div style="margin-left:4%"><div class="bar" style="width:5%"><span>140 ms</span></div></div></div>
+    <div class="sp"><span>LLM</span><div style="margin-left:8%"><div class="bar" style="width:70%;background:#5E9A3F"><span style="left:6px;color:#fff">2.8 s · prompt v12 · 2,140 in / 260 out tokens</span></div></div></div>
+    <div class="sp"><span>guardrails</span><div style="margin-left:78%"><div class="bar" style="width:3%"><span>60 ms · pass</span></div></div></div>
+    <div class="sp" style="margin-bottom:0"><span>user feedback</span><div style="font:600 9.5px Inter;color:var(--warn)"><i class="ti ti-thumb-down"></i> "wrong policy year"</div></div>
+    <div class="cap"><b>FIGURE 8.1</b>A trace shows where time went and why an answer was wrong. Here the thumbs-down plus the chunk IDs point straight at an outdated document.</div>
+  </div>
+  <h2 class="mt12">Answer it in six steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Trace everything.</b> One trace ID across gateway, retrieval, model and guardrails, with prompt and index versions.</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Speed and errors.</b> p50/p95/p99 latency, TTFT, error, timeout and fallback rates.</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Cost.</b> Tokens in and out per request, cost per user and feature, cache hit rate.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Quality without labels.</b> Feedback, escalations, retries, "I don't know" and empty-retrieval rates, plus a judge scoring a daily sample.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Safety.</b> Guardrail triggers, prompt-injection attempts, PII caught, blocked outputs.</div></div>
+    <div class="qrow"><span class="num">6</span><div><b>Drift and alerts.</b> Topic mix and retrieval scores over time; alert on SLO breaches; bad traces become test cases.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-folder-x"></i></span>Example scenario</div><p>After a document migration nothing errored, but the <b>"I don't know" rate doubled</b> in two days. Traces showed retrieval scores had dropped: a whole folder had been indexed without its text. The dashboard caught it before customers did.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Mention privacy: <b>mask PII before logging</b> and set a retention period for traces.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 08 · Prove it works</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">What to watch, and when to wake someone up</h2>
+  <table class="t">
+    <tr><th style="width:15%">Family</th><th style="width:43%">Watch</th><th>Example alert</th></tr>
+    <tr><td>Speed</td><td>p95 latency, time to first token, timeouts</td><td>p95 above the SLO for 10 minutes</td></tr>
+    <tr><td>Reliability</td><td>Error rate, fallback rate, circuit-breaker opens</td><td>Fallback rate far above normal</td></tr>
+    <tr><td>Cost</td><td>Tokens per request, cost per day and feature, cache hit rate</td><td>Daily cost up 30% on last week</td></tr>
+    <tr><td>Quality</td><td>Feedback, escalations, "I don't know" rate, judge score on a sample</td><td>Judge score drops after a release</td></tr>
+    <tr><td>Safety</td><td>Injection attempts, PII blocked, unsafe outputs</td><td>Any PII found in an output</td></tr>
+    <tr><td>Drift</td><td>Topic mix, retrieval score distribution, new intents</td><td>Median top-k retrieval score falls</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Logging only errors, while wrong answers return HTTP 200</li>
+        <li>No prompt or model version in logs, so drops can't be tied to a release</li>
+        <li>Raw personal data in traces</li>
+        <li>Dashboards nobody owns or checks</li>
+        <li>Collecting feedback but never turning it into test cases</li>
+      </ul></div>
+    <div class="script"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+      <p>"I'd <b>trace every request</b> end to end: query, retrieved chunk IDs and scores, prompt and index versions, model, tokens, latency, guardrail decisions and feedback, with PII masked. On top, five families: <b>speed</b> (p95, TTFT), <b>reliability</b> (errors, fallbacks), <b>cost</b> (tokens per request, cache hits), <b>quality</b> (feedback, escalations, 'I don't know' rate, a daily judge sample) and <b>safety</b> (injections, PII), plus <b>drift</b> in topics and retrieval scores. Alerts on SLO breaches and sudden shifts; bad traces become new golden-set cases."</p></div>
+  </div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"How do you catch quality drops without labels?"</h3><p>Proxy signals: thumbs down, users rephrasing the same question, escalations, "I don't know" rate, retrieval score drops, and a judge scoring a random daily sample.</p></div>
+    <div class="card"><h3>"What SLO would you set?"</h3><p>From the use case. For chat, something like first token under ~1 s and full answer under ~5 s at p95, errors under 1%. Agree it with the product owner.</p></div>
+    <div class="card"><h3>"How long do you keep traces?"</h3><p>As long as debugging and audits need, per policy. Mask personal data and support deletion requests.</p></div>
+    <div class="card"><h3>"What do you do with a bad trace?"</h3><p>Replay it, find the failing step (retrieval, prompt, model, guardrail), fix it, and add it to the golden set so it can't return silently.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">Your bot's thumbs-down rate rose from 4% to 9% overnight, with no deploy. <b>Which traces and metrics do you check, and in what order?</b></p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Trace every request</span><span class="chip">p95 + TTFT</span><span class="chip">Cost per query</span><span class="chip">Fallback rate</span><span class="chip">Judge sample</span><span class="chip">PII masking</span><span class="chip">Drift</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="07-hallucinations.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="09-scale.html">Next →</a></div></nav>
+
+</body></html>

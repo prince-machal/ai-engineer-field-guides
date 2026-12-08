@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 · Hallucinations · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 07 · Hallucinations.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 16}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="06-caching.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="08-monitoring.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 07 · Part 3 · Make it reliable</div>
+    <h1>How do you prevent hallucinations?</h1>
+    <div class="sub">You can't remove them. You can ground, constrain, verify and contain them</div>
+    <div class="bn">07</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">No setting makes an LLM stop hallucinating, not even temperature 0. The honest answer is <b>defence in depth</b>: give it the facts, <b>limit what it can make up</b>, <b>check</b> what it said, and give it a safe way to say <b>"I don't know"</b>.</p>
+      <p>Name the two kinds: answers that <b>contradict</b> the context, and answers that <b>add</b> facts the context doesn't contain. Both can be measured as faithfulness (Q05).</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>Facts come from documents and tools, not from model memory.</b> The model's job is to read, reason and phrase.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Do you know no single trick solves it, and can you design checks that catch it while the system runs?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12">
+    <div style="display:flex;gap:4px;align-items:stretch">
+      <div class="card" style="flex:1;padding:9px 10px;background:var(--mint)"><div class="lbl" style="margin-bottom:4px"><span class="ic"><i class="ti ti-anchor"></i></span>1 · Ground</div><span style="font-size:9.5px">Strong retrieval and reranking. Tools for live facts: prices, balances, dates, maths.</span></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="card" style="flex:1;padding:9px 10px;background:var(--mint)"><div class="lbl" style="margin-bottom:4px"><span class="ic"><i class="ti ti-lock"></i></span>2 · Constrain</div><span style="font-size:9.5px">"Answer only from the context, cite IDs, else say I don't know." Schemas; low temperature.</span></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="card" style="flex:1;padding:9px 10px;background:var(--mint)"><div class="lbl" style="margin-bottom:4px"><span class="ic"><i class="ti ti-zoom-check"></i></span>3 · Verify</div><span style="font-size:9.5px">Do the cited chunks exist and support each claim? Do numbers appear in the sources?</span></div><div class="arr"><i class="ti ti-arrow-right"></i></div>
+      <div class="card" style="flex:1;padding:9px 10px;background:var(--mint2);border-color:var(--leaf)"><div class="lbl" style="margin-bottom:4px"><span class="ic"><i class="ti ti-user-check"></i></span>4 · Contain</div><span style="font-size:9.5px">Abstain or escalate to a human. Show sources so users can check.</span></div>
+    </div>
+    <div style="margin-top:8px;background:var(--deep);color:#fff;border-radius:9px;padding:6px 10px;font:600 9.5px Inter;text-align:center">Measure throughout: faithfulness on the golden set and on a daily sample of live answers</div>
+    <div class="cap"><b>FIGURE 7.1</b>Four layers of defence. Each one catches what the layer before it lets through.</div>
+  </div>
+  <h2 class="mt12">Answer it in six steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Fix retrieval first.</b> Most hallucinations start with missing or wrong context.</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Tools for facts.</b> Prices, balances, dates and maths come from APIs and code, never from generation.</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Constrain the prompt.</b> Only from context, cite chunk IDs, "I don't know" is allowed; low temperature for factual tasks.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Structure the output.</b> JSON schemas, enums and a required citation field; validate before showing.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Verify before sending.</b> Check each citation supports its claim (an NLI model or small judge); regenerate or abstain on failure.</div></div>
+    <div class="qrow"><span class="num">6</span><div><b>Contain the rest.</b> Show sources, send low-confidence or high-risk answers to a human, track the rate.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-building-bank"></i></span>Example scenario</div><p>A bank's FAQ bot was asked about an interest rate that wasn't in any document, and confidently invented one. The fix: rates now come from a <b>rates API tool</b>, the prompt <b>allows "I don't know"</b>, and a check blocks any percentage not found in the context or tool output.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Never say "temperature 0 solves it". Say: <b>ground, constrain, verify, contain</b>.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 07 · Make it reliable</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">Techniques, what they stop, and their limits</h2>
+  <table class="t">
+    <tr><th style="width:25%">Technique</th><th style="width:25%">Stops</th><th style="width:18%">Cost</th><th>Limit</th></tr>
+    <tr><td>Better retrieval + reranking</td><td>Guessing from missing context</td><td>Some latency</td><td>Can't help if the document doesn't exist</td></tr>
+    <tr><td>"Only from context" + "I don't know"</td><td>Invented facts</td><td>Free</td><td>Models still slip; needs checks</td></tr>
+    <tr><td>Tools and APIs for facts</td><td>Wrong numbers, prices, dates</td><td>Integration work</td><td>Tool output must itself be correct</td></tr>
+    <tr><td>Structured outputs</td><td>Made-up fields, broken formats</td><td>Small</td><td>Checks shape, not truth</td></tr>
+    <tr><td>Citation + faithfulness check</td><td>Unsupported claims</td><td>One extra model call</td><td>Adds latency; tune for precision</td></tr>
+    <tr><td>Self-consistency</td><td>Unstable reasoning</td><td>3–5× calls</td><td>Only for high-stakes answers</td></tr>
+    <tr><td>Human review</td><td>High-risk mistakes</td><td>People's time</td><td>Only for a small share of traffic</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>"Temperature 0 fixes it"</li>
+        <li>No abstain path, so the model must answer something</li>
+        <li>Trusting a citation without checking it supports the claim</li>
+        <li>Letting the model do maths or quote live prices from memory</li>
+        <li>No hallucination metric, so nobody knows if it improved</li>
+      </ul></div>
+    <div class="script"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+      <p>"You can't eliminate hallucinations, so I'd layer defences. <b>Ground</b>: strong retrieval with reranking, and tools for facts like prices, balances and maths. <b>Constrain</b>: answer only from the context, cite chunk IDs, say 'I don't know' otherwise, with structured outputs where possible. <b>Verify</b>: before sending, check the citations exist and support the claims, and regenerate or abstain on failure. <b>Contain</b>: show sources and escalate high-risk or low-confidence answers to a human. And I'd measure faithfulness on the golden set and on live samples."</p></div>
+  </div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"How do you detect it cheaply at runtime?"</h3><p>Rules first (numbers, names and IDs must appear in the context), then a small NLI model per claim. A big LLM judge only on samples or high-risk answers.</p></div>
+    <div class="card"><h3>"What if retrieval finds nothing relevant?"</h3><p>Don't call the LLM with weak context. Say you couldn't find it, suggest a rephrase, or hand off to a human.</p></div>
+    <div class="card"><h3>"Does fine-tuning fix it?"</h3><p>Not by itself. It can teach abstaining and citation format, but facts should still come from retrieval and tools.</p></div>
+    <div class="card"><h3>"How do you show confidence to users?"</h3><p>Show sources and quoted passages: "from Leave Policy v3, updated March". Avoid made-up confidence percentages.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">A health-insurance bot answers coverage questions. A wrong "yes, it's covered" could cost a customer lakhs. <b>Design the defences, and decide which answers always go to a human.</b></p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Ground</span><span class="chip">Constrain</span><span class="chip">Verify</span><span class="chip">Contain</span><span class="chip">Cite sources</span><span class="chip">"I don't know" path</span><span class="chip">Tools for facts</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="06-caching.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="08-monitoring.html">Next →</a></div></nav>
+
+</body></html>

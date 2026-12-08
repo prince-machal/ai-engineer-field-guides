@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>09 · Millions of documents · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 09 · Millions of documents.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 20}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="08-monitoring.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="10-architecture.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 09 · Part 2 · Make it fast</div>
+    <h1>How would you scale to millions of documents?</h1>
+    <div class="sub">Do the maths first, then pick the index, the compression and the shards</div>
+    <div class="bn">09</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">At a few thousand documents almost anything works. At millions, three things break: <b>memory</b> (vectors are big), <b>search speed</b> (you can't compare against every vector) and <b>ingestion</b> (embedding everything takes hours and money).</p>
+      <p>So start with <b>back-of-envelope maths</b>, out loud. The numbers decide whether one Postgres machine is enough or you need a sharded vector cluster.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>Size it before you design it.</b> Vectors × dimensions × bytes, plus index overhead, plus peak queries per second.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Can you do the maths, and do you know how indexes, compression and sharding trade recall for memory and speed?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12" style="display:grid;grid-template-columns:1fr 1.15fr;gap:14px">
+    <div>
+      <div class="lbl">Back-of-envelope sizing</div>
+      <table class="t" style="font-size:10px">
+        <tr><th>Item</th><th>Estimate</th></tr>
+        <tr><td>Documents</td><td>5,000,000</td></tr>
+        <tr><td>Chunks (~8 per doc)</td><td>40,000,000 vectors</td></tr>
+        <tr><td>Raw, float32 × 1,024</td><td>40M × 4 KB ≈ <b>164 GB</b></td></tr>
+        <tr><td>int8 quantised</td><td>≈ 41 GB</td></tr>
+        <tr><td>Binary (1 bit / dim)</td><td>≈ 5 GB, + rescoring</td></tr>
+        <tr><td>Full re-embed at 2,000/s</td><td>≈ 5.6 hours</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="lbl">How a query runs at scale</div>
+      <div class="node dk"><i class="ti ti-search"></i><div>Query + filters<small>tenant, language, date</small></div></div>
+      <div class="arr" style="height:16px;font-size:12px"><i class="ti ti-arrow-down"></i></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">
+        <div class="node" style="flex-direction:column;align-items:flex-start;gap:0">Shard 1<small>ANN index ×2 replicas</small></div>
+        <div class="node" style="flex-direction:column;align-items:flex-start;gap:0">Shard 2<small>ANN index ×2 replicas</small></div>
+        <div class="node" style="flex-direction:column;align-items:flex-start;gap:0">Shard 3<small>ANN index ×2 replicas</small></div>
+      </div>
+      <div class="arr" style="height:16px;font-size:12px"><i class="ti ti-arrow-down"></i></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+        <div class="node"><i class="ti ti-arrows-join"></i><div>Merge top 200</div></div>
+        <div class="node"><i class="ti ti-sort-descending"></i><div>Rerank → 8</div></div>
+      </div>
+    </div>
+    <div class="cap" style="grid-column:1/3;margin-top:0"><b>FIGURE 9.1</b>Illustrative numbers. Shards hold the data, replicas serve the queries, and a reranker restores precision after fast approximate search.</div>
+  </div>
+  <h2 class="mt12">Answer it in six steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Do the maths.</b> Vectors × dimensions × bytes, index overhead, peak QPS, update rate.</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Approximate search.</b> HNSW when memory allows; IVF-PQ or disk-based indexes when it doesn't. Never brute force.</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Compress.</b> int8 or binary quantisation, or fewer dimensions; rescore the top results with full vectors.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Shard and replicate.</b> Shards to fit memory, replicas for throughput; partition by tenant or time if queries filter on them.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Pipeline ingestion.</b> Queue + workers, batched embedding, idempotent upserts, skip unchanged docs by hash, handle deletes.</div></div>
+    <div class="qrow"><span class="num">6</span><div><b>Protect quality.</b> Filter inside the index, retrieve 200 then rerank, and track recall as the index grows.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-gavel"></i></span>Example scenario</div><p>A legal-research startup grows from 50,000 to 8 million judgments. pgvector on one machine slows down and runs out of memory. They move to a <b>sharded vector engine</b> with int8 quantisation, <b>partition by court</b>, and nightly re-embed only new and changed judgments.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>Changing the embedding model at this scale is a <b>migration</b>. Build the new index alongside the old one.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 09 · Make it fast</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">The choices, and what each trades away</h2>
+  <table class="t">
+    <tr><th style="width:16%">Choice</th><th style="width:30%">Options</th><th>Trade-off</th></tr>
+    <tr><td>Index type</td><td>Flat · HNSW · IVF · IVF-PQ · DiskANN</td><td>Flat is exact but slow. HNSW is fast with high recall but memory-hungry. IVF-PQ and disk-based indexes fit huge sets in less memory, with some recall loss</td></tr>
+    <tr><td>Compression</td><td>float32 · float16 · int8 · binary · PQ</td><td>Smaller is cheaper and faster; rescore the top results to win back accuracy</td></tr>
+    <tr><td>Dimensions</td><td>3,072 · 1,024 · 512 · 256</td><td>Fewer dimensions, less memory. Check recall on your golden set before cutting</td></tr>
+    <tr><td>Shard key</td><td>Hash · tenant · time · topic</td><td>Hash spreads load evenly; tenant or time make filtered queries cheap</td></tr>
+    <tr><td>Filtering</td><td>Pre-filter · in-index · post-filter</td><td>Post-filtering can leave zero results; filter inside the index</td></tr>
+    <tr><td>Hybrid search</td><td>Vector engine + keyword engine (OpenSearch, Elastic)</td><td>Two systems to run, but fused results are usually worth it</td></tr>
+    <tr><td>Updates</td><td>Full rebuild · incremental upserts</td><td>Incremental, with tombstones for deletes and periodic compaction</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Brute-force search over millions of vectors</li>
+        <li>Post-filtering: the top 10 all get removed by permissions</li>
+        <li>Re-embedding the whole corpus on every update</li>
+        <li>Forgetting deletes, so removed documents keep appearing</li>
+        <li>Never measuring recall as the index grows</li>
+      </ul></div>
+    <div class="script"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+      <p>"I'd start with maths: 5 million documents at about 8 chunks each is 40 million vectors, and at 1,024 float32 dimensions that's roughly <b>160 GB raw</b>. So: an <b>ANN index</b> (HNSW if memory allows, IVF-PQ or disk-based if not) with <b>int8 or binary quantisation</b> and rescoring. <b>Shards</b> to fit memory, <b>replicas</b> for QPS, partitioned by tenant if queries filter on it. Ingestion is a queue with batched embedding workers, idempotent upserts and change detection by hash. Filters run inside the index, results are reranked, and I track recall as we grow."</p></div>
+  </div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"HNSW or IVF?"</h3><p>HNSW is a graph: fast, high recall, more memory, slower to build. IVF clusters vectors and searches only nearby clusters: less memory, recall depends on how many clusters you probe.</p></div>
+    <div class="card"><h3>"How do you handle deletes?"</h3><p>Mark them deleted (tombstones) so queries skip them, remove them during background compaction, and log deletions for audits.</p></div>
+    <div class="card"><h3>"Many tenants at this scale?"</h3><p>Big tenants get their own shard or collection; small tenants share one, with a mandatory tenant filter.</p></div>
+    <div class="card"><h3>"How long does a full re-embed take?"</h3><p>Chunks ÷ throughput: 40M at 2,000 per second is about 5.5 hours, plus API cost. Plan it as a backfill into a parallel index.</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">An e-commerce site has 20 million product listings in 12 languages, updated every hour. <b>Size the index, choose the index type, and design the update pipeline.</b></p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Back-of-envelope</span><span class="chip">HNSW / IVF</span><span class="chip">Quantisation</span><span class="chip">Sharding</span><span class="chip">Replicas</span><span class="chip">In-index filters</span><span class="chip">Incremental ingestion</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="08-monitoring.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="10-architecture.html">Next →</a></div></nav>
+
+</body></html>

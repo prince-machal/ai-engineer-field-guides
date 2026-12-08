@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · RAG or fine-tuning · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: 02 · RAG or fine-tuning.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 6}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="01-production-rag.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="03-latency.html">Next →</a></div></nav>
+<section class="page">
+  <div class="band">
+    <div class="ring" style="width:250px;height:250px;right:-60px;top:-70px"></div><div class="ring" style="width:150px;height:150px;right:170px;top:80px"></div>
+    <div class="lbl">Question 02 · Part 1 · Build it</div>
+    <h1>When would you choose RAG over fine-tuning?</h1>
+    <div class="sub">Knowledge or behaviour: the one question that decides it</div>
+    <div class="bn">02</div>
+  </div>
+  <div class="g2 mt14" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="lead">RAG and fine-tuning solve <b>different problems</b>. RAG changes <b>what the model knows</b> at the moment it answers. Fine-tuning changes <b>how the model behaves</b>: its format, tone, task skill, and how small a model you can get away with.</p>
+      <p>The interview trap is treating them as rivals. The strong answer is a ladder: start with the cheapest fix, measure, and climb only when the evals say so.</p>
+    </div>
+    <div>
+      <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-bulb"></i></span>Key concept</div><p><b>Facts go in RAG. Behaviour goes in fine-tuning.</b> Facts baked into weights go stale at the next policy change, and the model can still mix them up.</p></div>
+      <div class="lens mt8"><div class="lbl"><span class="ic"><i class="ti ti-target"></i></span>What they're really testing</div><p>Do you know what each technique changes, what each costs to keep running, and that the answer is often "both"?</p></div>
+    </div>
+  </div>
+  <div class="fig mt12">
+    <div style="display:flex;align-items:flex-end;gap:8px;height:150px">
+      <div style="flex:1;height:34%;background:var(--mint);border:1.5px solid var(--line);border-radius:10px 10px 0 0;padding:7px"><b style="font-size:10.5px">1 · Prompting</b><br><span style="font-size:9px;color:var(--muted)">hours to try</span></div>
+      <div style="flex:1;height:48%;background:var(--mint);border:1.5px solid var(--line);border-radius:10px 10px 0 0;padding:7px"><b style="font-size:10.5px">2 · Few-shot examples</b><br><span style="font-size:9px;color:var(--muted)">show, don't tell</span></div>
+      <div style="flex:1;height:64%;background:var(--mint2);border:1.5px solid var(--leaf);border-radius:10px 10px 0 0;padding:7px"><b style="font-size:10.5px">3 · RAG</b><br><span style="font-size:9px;color:var(--muted)">fresh, citable knowledge</span></div>
+      <div style="flex:1;height:80%;background:var(--leaf);border:1.5px solid var(--leaf);border-radius:10px 10px 0 0;padding:7px"><b style="font-size:10.5px">4 · Fine-tune</b><br><span style="font-size:9px;color:var(--deep)">LoRA / QLoRA on labelled examples</span></div>
+      <div style="flex:1;height:100%;background:var(--green);border:1.5px solid var(--green);border-radius:10px 10px 0 0;padding:7px;color:#fff"><b style="font-size:10.5px;color:#fff">5 · RAG + fine-tune</b><br><span style="font-size:9px;color:#DCEBCB">facts from retrieval, behaviour from weights</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font:600 9px Inter;color:var(--muted);margin-top:6px;border-top:1.5px solid var(--line);padding-top:5px"><span>← cheaper, faster to change</span><span>more data, more upkeep →</span></div>
+    <div class="cap"><b>FIGURE 2.1</b>The adaptation ladder. Each rung costs more to build and to maintain. Climb only when a golden set shows the lower rung isn't enough.</div>
+  </div>
+  <h2 class="mt12">Answer it in five steps</h2>
+  <div class="g2 st6" style="gap:4px 18px">
+    <div class="qrow"><span class="num">1</span><div><b>Name the gap.</b> Is the model missing <i>knowledge</i> (doesn't know our refund policy) or showing the wrong <i>behaviour</i> (wrong format, tone, or task skill)?</div></div>
+    <div class="qrow"><span class="num">2</span><div><b>Baseline.</b> Prompting plus a few examples, measured on a golden set. Without a baseline you can't prove anything helped.</div></div>
+    <div class="qrow"><span class="num">3</span><div><b>Knowledge gap → RAG.</b> Especially when facts change, answers must cite sources, or different users may see different data.</div></div>
+    <div class="qrow"><span class="num">4</span><div><b>Behaviour gap → fine-tune.</b> Strict formats, a narrow task like ticket classification, domain style, or distilling into a smaller, cheaper model.</div></div>
+    <div class="qrow"><span class="num">5</span><div><b>Combine when needed.</b> RAG for facts, fine-tuning so the model uses context well, follows the format, or runs smaller.</div></div>
+  </div>
+  <div class="g2 mt10" style="grid-template-columns:1.35fr 1fr">
+    <div class="lens"><div class="lbl"><span class="ic"><i class="ti ti-shopping-cart"></i></span>Example scenario</div><p>An e-commerce team wants support replies in its brand voice that follow current return rules. Return rules change every sale, so they go in <b>RAG</b>. The brand voice and reply template go into a <b>fine-tuned small model</b>, which also cuts the cost per reply.</p></div>
+    <div class="kc"><div class="lbl"><span class="ic"><i class="ti ti-message-2"></i></span>Interview tip</div><p>"The model doesn't <b>know</b> X" → RAG. "The model doesn't <b>do</b> X the way we want" → fine-tuning, after prompting.</p></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section><section class="page">
+  <div class="hdr"><span class="l">Question 02 · Build it</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <h2 class="mt14">The decision table</h2>
+  <table class="t">
+    <tr><th style="width:36%">If you need…</th><th style="width:32%">RAG</th><th>Fine-tuning</th></tr>
+    <tr><td>Facts that change weekly</td><td>✓ update the index</td><td>✗ retrain every time</td></tr>
+    <tr><td>Answers that cite sources</td><td>✓ chunk IDs are the citations</td><td>✗ no source to point to</td></tr>
+    <tr><td>Different users, different data</td><td>✓ filter at retrieval</td><td>✗ everyone gets the same weights</td></tr>
+    <tr><td>Strict output format or tone</td><td>~ a prompt often enough</td><td>✓ the most reliable</td></tr>
+    <tr><td>A narrow task (classify, extract)</td><td>~ helps with examples</td><td>✓ learns the task</td></tr>
+    <tr><td>Lower cost and latency</td><td>✗ adds context tokens</td><td>✓ distil into a small model</td></tr>
+    <tr><td>Very little labelled data</td><td>✓ needs documents, not labels</td><td>✗ needs good examples</td></tr>
+    <tr><td>Hinglish or niche vocabulary</td><td>~ if embeddings handle it</td><td>✓ learns the patterns</td></tr>
+  </table>
+  <div class="g2 mt12">
+    <div class="watch"><div class="lbl"><span class="ic"><i class="ti ti-alert-triangle"></i></span>Common mistakes</div>
+      <ul class="dots">
+        <li>Fine-tuning to teach facts, then retraining at every policy change</li>
+        <li>Expecting fine-tuning to stop hallucinations</li>
+        <li>No prompt baseline, so the gain can't be shown</li>
+        <li>A large, noisy training set instead of a small, clean one</li>
+        <li>Forgetting to re-evaluate when the base model is upgraded</li>
+      </ul></div>
+    <div class="script"><div class="lbl"><span class="ic"><i class="ti ti-microphone"></i></span>The 60-second answer</div>
+      <p>"First I'd ask: is this <b>missing knowledge or wrong behaviour</b>? Knowledge that changes, needs citations or depends on who's asking belongs in RAG: you update the index, not the weights. Behaviour, like a strict format, a tone, a narrow task, or moving to a smaller cheaper model, is where fine-tuning wins, usually LoRA on a few hundred to a few thousand clean examples. I'd start with prompting and a golden set, add RAG, and fine-tune only if evals show a behaviour gap. Often the best system uses <b>both</b>."</p></div>
+  </div>
+  <h2 class="mt12">Follow-ups they'll ask</h2>
+  <div class="g2 fu" style="gap:8px">
+    <div class="card"><h3>"How much data do you need?"</h3><p>For LoRA on a narrow task, a few hundred to a few thousand high-quality examples often beat tens of thousands of noisy ones. Always hold out a test set.</p></div>
+    <div class="card"><h3>"What are LoRA and QLoRA?"</h3><p>LoRA trains small low-rank adapter matrices instead of all weights. QLoRA does it on a 4-bit quantised base model, so it fits on a single GPU.</p></div>
+    <div class="card"><h3>"Could you fine-tune something else?"</h3><p>Yes: fine-tuning the embedding model or reranker on your own query–document pairs often improves RAG more than tuning the LLM.</p></div>
+    <div class="card"><h3>"How do you know it worked?"</h3><p>Same golden set, base vs tuned. Add a general-skills check to catch regressions (catastrophic forgetting).</p></div>
+  </div>
+  <div class="g2 mt12" style="grid-template-columns:1.25fr 1fr">
+    <div class="ex"><div class="lbl"><span class="ic"><i class="ti ti-pencil"></i></span>Practice</div><p style="margin:0">A bank's support bot must (a) answer from 2,000 policy PDFs updated monthly and (b) always reply in a fixed JSON format for the app. <b>What goes in RAG, what goes in fine-tuning, and what can a prompt handle?</b></p></div>
+    <div class="card"><div class="lbl"><span class="ic"><i class="ti ti-bookmark"></i></span>Remember</div><span class="chip">Knowledge → RAG</span><span class="chip">Behaviour → fine-tune</span><span class="chip">Prompt first</span><span class="chip">LoRA / QLoRA</span><span class="chip">Golden set</span><span class="chip">Often both</span></div>
+  </div>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="01-production-rag.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="03-latency.html">Next →</a></div></nav>
+
+</body></html>

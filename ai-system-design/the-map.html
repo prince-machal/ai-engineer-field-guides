@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One map for the whole system · AI System Design Field Guide · Prince Machal</title>
+<meta name="description" content="AI System Design field guide for AI Engineer interviews: One map for the whole system.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" rel="stylesheet">
+<link href="../assets/guide.css" rel="stylesheet">
+<style>body{counter-reset:pg 3}</style>
+</head><body>
+<nav class="nav top"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="how-to-answer.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="01-production-rag.html">Next →</a></div></nav>
+<section class="page">
+  <div class="hdr"><span class="l">Start here</span><span class="r">AI System Design · The Field Guide · 2026</span></div>
+  <div class="mt16"><span class="pill">The big picture</span></div>
+  <h1 class="mt8">One map for the whole system</h1>
+  <p class="lead mt8">Every question in this guide is about <b>one layer of the same system</b>. Learn the map once and each question becomes "zoom into this box".</p>
+  <style>.lay{display:grid;grid-template-columns:118px 1fr 92px;gap:8px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:7px 10px;margin-bottom:6px}.lay .ln{font:700 8.5px Inter;letter-spacing:.14em;color:var(--deep);text-transform:uppercase}.lay .it{display:flex;gap:6px;flex-wrap:wrap}.lay .it span{font:500 9.5px Inter;background:var(--mint);border-radius:6px;padding:3px 7px;color:var(--deep)}.lay .qs{text-align:right}.lay.hl{background:var(--mint2);border-color:var(--leaf)}.qb{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--leaf);color:var(--deep);font:700 9.5px Fraunces;margin-left:3px}.vb{border:1.5px solid var(--leaf);background:var(--mint);border-radius:20px;display:flex;align-items:center;justify-content:center;width:34px}.vb span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 8.5px Inter;letter-spacing:.16em;color:var(--deep)}</style>
+  <div class="fig mt10" style="display:flex;gap:8px">
+    <div class="vb"><span>PROVE · EVALS · 05</span></div>
+    <div style="flex:1">
+      <div class="lay"><div class="ln">Channels</div><div class="it"><span>Web chat</span><span>Mobile</span><span>Slack bot</span><span>Public API</span></div><div class="qs"></div></div>
+      <div class="lay"><div class="ln">Gateway</div><div class="it"><span>Auth</span><span>Rate limits</span><span>Input filters</span><span>Request IDs</span></div><div class="qs"></div></div>
+      <div class="lay"><div class="ln">Orchestration</div><div class="it"><span>Query rewrite</span><span>Router</span><span>Cache check</span><span>Prompt builder</span></div><div class="qs"><span class="qb">03</span><span class="qb">06</span></div></div>
+      <div class="lay hl"><div class="ln">Knowledge</div><div class="it"><span>Hybrid search</span><span>Vector DB</span><span>Reranker</span><span>Permission filters</span></div><div class="qs"><span class="qb">01</span><span class="qb">02</span><span class="qb">09</span></div></div>
+      <div class="lay"><div class="ln">Models</div><div class="it"><span>LLM gateway</span><span>Primary model</span><span>Fallback</span><span>Small fast model</span></div><div class="qs"><span class="qb">03</span><span class="qb">04</span></div></div>
+      <div class="lay"><div class="ln">Safety</div><div class="it"><span>Grounding check</span><span>Citations</span><span>Output schema</span><span>PII masking</span></div><div class="qs"><span class="qb">07</span></div></div>
+      <div class="lay" style="border-style:dashed;margin-bottom:0"><div class="ln">Ingestion <span style="font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--muted)">(offline)</span></div><div class="it"><span>Connectors</span><span>Parser</span><span>Chunker</span><span>Embedder</span><span>Indexer</span></div><div class="qs"><span class="qb">01</span><span class="qb">09</span></div></div>
+    </div>
+    <div class="vb"><span>OBSERVE · MONITORING · 08</span></div>
+  </div>
+  <div class="cap"><b>FIGURE 0.2</b>A reference architecture for an LLM application. Requests flow top to bottom; evals and monitoring run beside every layer. Question 10 asks you to draw all of it.</div>
+  <h2 class="mt12">Where each question lives</h2>
+  <table class="t">
+    <tr><th style="width:7%">Q</th><th style="width:30%">Question</th><th style="width:15%">Layer</th><th>The core idea in one line</th><th style="width:6%">Page</th></tr>
+    <tr><td>01</td><td>Production-ready RAG</td><td>Knowledge</td><td>Two pipelines: offline ingestion and online retrieval, both permission-aware</td><td>5</td></tr>
+    <tr><td>02</td><td>RAG vs fine-tuning</td><td>Knowledge</td><td>RAG changes what the model knows; fine-tuning changes how it behaves</td><td>7</td></tr>
+    <tr><td>03</td><td>Latency</td><td>Orchestration</td><td>Measure the budget per step, then stream, route, parallelise, trim</td><td>9</td></tr>
+    <tr><td>04</td><td>Provider down</td><td>Models</td><td>Timeouts, bounded retries, a tested fallback chain, a circuit breaker</td><td>11</td></tr>
+    <tr><td>05</td><td>Evaluation</td><td>Beside all</td><td>Golden set + retrieval metrics + answer metrics, run on every change</td><td>13</td></tr>
+    <tr><td>06</td><td>Caching</td><td>Orchestration</td><td>Cache at five levels; the key must include everything that changes the answer</td><td>15</td></tr>
+    <tr><td>07</td><td>Hallucinations</td><td>Safety</td><td>Ground, constrain, verify, and let the system say "I don't know"</td><td>17</td></tr>
+    <tr><td>08</td><td>Monitoring</td><td>Beside all</td><td>Trace every request; watch speed, cost, quality, safety and drift</td><td>19</td></tr>
+    <tr><td>09</td><td>Millions of documents</td><td>Ingestion</td><td>ANN index + quantisation + shards, fed by an incremental pipeline</td><td>21</td></tr>
+    <tr><td>10</td><td>Full architecture</td><td>All</td><td>Draw the request path, then ingestion, then the side bands</td><td>23</td></tr>
+  </table>
+  <div class="ftr"><span>Prince Machal · Gen AI Engineer</span><span class="pg"></span></div>
+</section>
+<nav class="nav bottom"><div class="in"><a class="t" href="index.html">AI System Design · Field Guide</a><a href="how-to-answer.html">← Prev</a><a class="hide-sm" href="index.html">Contents</a><a href="01-production-rag.html">Next →</a></div></nav>
+
+</body></html>
